@@ -1,5 +1,6 @@
 // Pejsci: tvar je hladké spojení koulí a zaoblených válců, z něj se vytvoří povrch.
 import * as THREE from 'three';
+import TVARY from './pejsci-tvary.js';
 // část: [ax,ay,az, bx,by,bz, r1, r2], volitelně zploštění [sx,sy,sz] kolem prvního bodu
 function pole(casti, k) {
   return (x, y, z) => {
@@ -12,7 +13,14 @@ function pole(casti, k) {
     return d;
   };
 }
-function povrch(f, [x0, y0, z0], [x1, y1, z1], krok, barva) { // síť „surface nets“
+// Výpočet povrchu trvá vteřiny, proto je výsledek uložený v pejsci-tvary.js (v pořadí volání).
+// Po úpravě tvaru nebo barvy psa se v tom souboru musí nechat jen `export default [];`, pak se povrch počítá znovu.
+let poradi = 0; export const NOVE = [];
+function povrch(...a) {
+  const h = TVARY[poradi++]; if (!h) { const g = spocitej(...a); NOVE.push(g); return g; }
+  const g = new THREE.BufferGeometry(); ['position', 'normal', 'color'].forEach((k, i) => g.setAttribute(k, new THREE.BufferAttribute(h[i], 3))); g.setIndex(new THREE.BufferAttribute(h[3], 1)); return g;
+}
+function spocitej(f, [x0, y0, z0], [x1, y1, z1], krok, barva) { // síť „surface nets“
   const nx = Math.ceil((x1 - x0) / krok) + 1, ny = Math.ceil((y1 - y0) / krok) + 1, nz = Math.ceil((z1 - z0) / krok) + 1, D = new Float32Array(nx * ny * nz), I = (i, j, k) => i + nx * (j + ny * k);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) D[I(i, j, k)] = f(x0 + i * krok, y0 + j * krok, z0 + k * krok);
   const V = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], C = [], T = [], R = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], H = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], c = new THREE.Color();

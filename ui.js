@@ -1,5 +1,5 @@
 // Ovládání modelu: čísla dílů, detail s fotkou, postupy, navigace. Texty bere z mapa.js (PRVKY, POSTUPY).
-import { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, SCENKY, REZIMY, rezim, zastrcka, PSI } from './scena.js';
+import { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, SCENKY, REZIMY, rezim, zastrcka, PSI, dech } from './scena.js';
 
 const cam = new THREE.PerspectiveCamera(38, 1, .03, 40), ctl = new OrbitControls(cam, canvas);
 ctl.enableDamping = true; ctl.dampingFactor = .13; ctl.rotateSpeed = .55; ctl.minDistance = .22; ctl.maxDistance = 14; ctl.maxPolarAngle = Math.PI * .53; ctl.minAzimuthAngle = -1.75; ctl.maxAzimuthAngle = 1.75; // zezadu není nic vidět
@@ -255,6 +255,7 @@ function snimek(t) {
   if (!kresli) return; kresli = false; schovej(cam.position, ctl.target); cam.updateMatrixWorld(); stitky(); renderer.render(scene, cam);
 }
 $('rezim').innerHTML = volbaRezimu(); svetla(); velikost(); naPohled('cela', true); renderer.shadowMap.autoUpdate = false; prava.visible = false; renderer.shadowMap.needsUpdate = true;
-$('cekej').remove(); requestAnimationFrame(snimek);
-window.K = { zavrti, VRT, SCENKY, scena: () => scenka, stav: () => stav, KNOFLIKY, naZas: zastrcka, kresli: () => zmena(), detail, spust, krok, cam, ctl, STRED, BOX, PAKY, PR, zakryto, pohled: naPohled, ukol: () => ukol, let0: () => let0, hned: (p, c) => let_([V(...p), V(...c)], true) };
-window.hotovo = true;
+await dech(.88); await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 6000))]); await dech(.97); // materiály se připraví předem, první pohyb se pak nezasekne
+requestAnimationFrame(snimek);
+window.K = { scene, renderer, zavrti, VRT, SCENKY, scena: () => scenka, stav: () => stav, KNOFLIKY, naZas: zastrcka, kresli: () => zmena(), detail, spust, krok, cam, ctl, STRED, BOX, PAKY, PR, zakryto, pohled: naPohled, ukol: () => ukol, let0: () => let0, hned: (p, c) => let_([V(...p), V(...c)], true) };
+window.hotovo = true; setTimeout(() => window.postup?.(1), 60);

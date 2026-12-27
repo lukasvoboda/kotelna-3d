@@ -19,8 +19,10 @@ Potom otevřete http://localhost:8000.
 ## Jak to upravovat
 
 - `mapa.js`: díly (`PRVKY`) a postupy (`POSTUPY`)
-- `scena.js`: tvary, `ui.js`: kamera, popisky a postupy, `pejsci.js`: psi
+- `scena.js`: tvary, `ui.js`: kamera, popisky a postupy, `pejsci.js`: psi (jejich spočítaný povrch je v `pejsci-tvary.js`, po úpravě tvaru se musí vytvořit znovu)
+- `index.html`: úvodní obrazovka a věty „Víte, že“ (`VITE`)
 - `img/`: fotky dílů pojmenované podle čísel
 - `lib/`: knihovna three.js (licence MIT, viz `lib/LICENSE`)
+- `pisma/`: písmo Barlow (licence OFL, viz `pisma/LICENSE`)
 
 Čísla dílů neměňte, odkazují na ně postupy i popisy. Rozměry v modelu jsou odhad z fotek.

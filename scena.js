@@ -11,11 +11,14 @@ const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x,
 // bod na fotce stěny (1500 px, výřez od y = 450) -> metry, d = vzdálenost od stěny
 const W = (x, y, d = .07) => V((x - 320) / 520, 1.1 + (1010 - y) / 520, d);
 
-await Promise.race([Promise.all(['700 58px Barlow', '500 38px Barlow'].map(f => document.fonts.load(f, 'Příšera žluťoučká'))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); // písmo pro dlaždice
+// Po každé části se na okamžik pustí ke slovu prohlížeč, aby se úvodní obrazovka hýbala.
+const dech = async (podil) => { window.postup?.(podil); await new Promise(r => { let h = 0; const f = () => h++ || setTimeout(r, 0); requestAnimationFrame(f); setTimeout(f, 60); }); };
+await Promise.race([Promise.all(['700 58px Barlow', '500 38px Barlow'].map(f => document.fonts.load(f, 'Příšera žluťoučká'))), new Promise(r => setTimeout(r, 800))]).catch(() => {}); // písmo pro dlaždice
+await dech(.4);
 const canvas = $('c');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
-catch (e) { $('cekej').textContent = 'Tento prohlížeč neumí zobrazit 3D. Zkuste prosím jiný.'; throw e; }
+catch (e) { $('cekej').textContent = window.potiz = 'Tento prohlížeč neumí zobrazit 3D. Zkuste prosím jiný.'; throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = .8;
@@ -90,6 +93,7 @@ function budik(r, tex, p, lem = M.ocel, rot = [0, 0, 0]) { // kulatý ukazatel
 }
 const cedule = (w, h, px, f, p, r) => { const o = dej(new THREE.PlaneGeometry(w, h), smap(platno(px, Math.round(px * h / w), f), { roughness: .5 }), p, r); o.castShadow = false; return o; };
 
+await dech(0.46);
 // ---------- místnost ----------
 const zdi = new THREE.Group(); scene.add(zdi); cil = zdi;
 kvadr(SIRKA + .12, STROP, .12, M.zed, V(SIRKA / 2 - .06, STROP / 2, -.06));                 // stěna s trubkami
@@ -121,6 +125,7 @@ const prava = skupina(() => { // pravá stěna s policí, věšákem a dveřmi d
 }, scene);
 srovnej(zdi); srovnej(prava);
 
+await dech(0.52);
 // ---------- schody a podesta ----------
 const prkno = platno(512, 256, (g, w, h) => { g.fillStyle = '#54463c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = nahoda() > .5 ? '#7a685a22' : '#1d161026'; g.fillRect(nahoda() * w, nahoda() * h, 60 + nahoda() * 240, 1 + nahoda() * 2); } for (let i = 0; i < 4; i++) { const x = nahoda() * w, y = nahoda() * h; g.strokeStyle = '#2a201955'; g.lineWidth = 2; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(x, y, k * 7, k * 3, 0, 0, 7); g.stroke(); } } });
 const odstin = ['#ffffff', '#e2dad2', '#f0e8e0', '#d2c8be'].map(c => smap(prkno, { color: c, roughness: .85 }));
@@ -142,6 +147,7 @@ kvadr(.62, .012, 1.0, chlup('#4a4240', '#6b606088'), V(1.78, PY + .006, 3.52)); 
 const PSI = []; dil('P1', g => { const p = buldocek(); PSI.push(p.userData.ocas); g.add(p); g.position.set(1.2, PY, 3.12); g.rotation.y = -1.85; g.scale.setScalar(1.08); });
 dil('P2', g => { const p = cerny(); PSI.push(p.userData.ocas); g.add(p); g.position.set(1.83, PY + .03, 2.48); g.rotation.y = -Math.PI / 2 - .12; g.scale.setScalar(1.12); });
 
+await dech(0.6);
 // ---------- levá stěna u schodů ----------
 const levaPlus = skupina(() => {
   const s = smap(M.sokl.map, { color: '#a9b4c8' }); kvadr(.012, 1.95, HLOUBKA - 1.98, s, V(.004, .975, (HLOUBKA + 1.98) / 2)); 
@@ -160,6 +166,7 @@ const svitidlo = new THREE.MeshStandardMaterial({ color: '#fffdf4', emissive: '#
 { const o = cil; cil = levaPlus; const l = dej(new THREE.CapsuleGeometry(.075, .15, 10, 24), svitidlo, V(.1, 2.78, 2.3), [Math.PI / 2, 0, 0]); l.castShadow = false; valec(.05, .05, .04, M.bila, V(.02, 2.78, 2.3), [0, 0, Math.PI / 2]); cil = o; }
 
 const KX = .55, KW = .46, KZ = .42, KD = .5, KH = 1.13; // kotel Rojek: levý okraj, šířka, vzdálenost od stěny, hloubka, výška
+await dech(0.65);
 // ---------- bojler ----------
 cil = scene;
 const BX = .285, BY = 2.315, BZ = .36, BR = .275, BS = BR * Math.cos(Math.PI / 8);
@@ -244,6 +251,7 @@ dil('G2', () => { valec(.018, .018, .035, M.bila, W(1248, 888, .08), [Math.PI / 
 // větrací mřížka
 valec(.075, .075, .012, M.litina, W(713, 700, .005), [Math.PI / 2, 0, 0], 36); for (let i = -4; i <= 4; i++) kvadr(2 * Math.sqrt(.0045 - (i * .014) ** 2), .005, .008, M.sedy, W(713, 700 + i * 7.3, .012));
 
+await dech(0.7);
 // ---------- elektrika ----------
 dil('F1', () => { kvadr(.24, .175, .09, M.bila, W(1096, 598, .045)); cedule(.225, .16, 720, (g, w, h) => {
   g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#3c4145'; g.fillRect(18, 60, w - 36, 230); g.fillStyle = '#595f64'; g.fillRect(150, 110, 420, 130); ['#ff4637', '#ff4637', '#4b2a2a', '#4b2a2a'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(200 + i * 60, 145, 10, 0, 7); g.fill(); });
@@ -331,6 +339,7 @@ skupina(g => { g.position.set(1.99, 1.7, .16); g.scale.setScalar(.85); valec(.05
 kvadr(.04, .04, .3, M.litina, V(1.99, 1.68, .13));
 skupina(g => { g.position.set(1.8, 0, .72); valec(.13, .14, .36, M.drevoT, V(0, .18, 0)); valec(.122, .125, .01, M.drevo, V(0, .362, 0)); dej(new THREE.CylinderGeometry(.125, .09, .23, 32, 1, true), mat('#8d9296', .45, .8, { side: THREE.DoubleSide }), V(0, .485, 0)); valec(.112, .1, .02, M.cerna, V(0, .53, 0)); const u = dej(new THREE.TorusGeometry(.125, .003, 6, 30, Math.PI), M.ocel, V(0, .6, 0), [1.25, 0, 0]); });
 
+await dech(0.75);
 // ---------- plynový kotel ----------
 // Ve skutečnosti je hned za stěnou s trubkami. V modelu stojí vedle, aby byl vidět, trubky k němu vedou za zdí.
 const zaobleny = (w, h, d, r, m, p) => { const t = new THREE.Shape(), x = -w / 2, y = -h / 2; t.moveTo(x + r, y); t.lineTo(x + w - r, y); t.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); t.lineTo(x + w, y + h - r); t.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); t.lineTo(x + r, y + h); t.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); t.lineTo(x, y + r); t.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); const b = Math.min(.008, d / 4), g = new THREE.ExtrudeGeometry(t, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 8 }); g.translate(0, 0, -d / 2 + b); return dej(g, m, p); };
@@ -405,6 +414,7 @@ const darling = skupina(g => {
   dil('J8', () => { zaobleny(.09, .13, .05, .01, M.bila, V(.12, 1.28, .025)); valec(.031, .031, .03, M.paka, V(.12, 1.27, .06), [Math.PI / 2, 0, 0]); valec(.034, .034, .008, M.bila, V(.12, 1.31, .07), [1.0, 0, 0]); zastrcka(0); });
 }, scene);
 
+await dech(0.8);
 // ---------- neon ----------
 const neon = skupina(g => {
   const ob = (cx, cy, r, a, b, ry = r) => { const o = []; for (let i = 0; i <= 18; i++) { const t = (a + (b - a) * i / 18) * Math.PI / 180; o.push([cx + r * Math.cos(t), cy + ry * Math.sin(t)]); } return o; };
@@ -440,4 +450,4 @@ const zadni = new THREE.DirectionalLight('#dfe9ff', 1.5); zadni.position.set(.4,
 const bocni = new THREE.DirectionalLight('#ffe9d2', .8); bocni.position.set(-3, 3, 2.5); scene.add(bocni);
 
 
-export { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, HLOUBKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, dej, mat, SCENKY, REZIMY, rezim, zastrcka, PSI };
+export { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, HLOUBKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, dej, mat, SCENKY, REZIMY, rezim, zastrcka, PSI, dech };
