@@ -1,6 +1,6 @@
 # Kotelna ve 3D
 
-Otáčecí 3D model domácí kotelny s čísly dílů, skutečnými fotkami a 10 postupy krok za krokem: který ventil nebo páčku otočit a kdy.
+Otáčecí 3D model domácí kotelny s čísly dílů, skutečnými fotkami a 8 postupy krok za krokem: který ventil nebo páčku otočit a kdy.
 
 Živě: https://lukasvoboda.github.io/kotelna-3d/
 

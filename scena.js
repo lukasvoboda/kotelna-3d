@@ -139,8 +139,8 @@ kvadr(.85, .018, .82, chlup('#4e1f36', '#7d3f5c88'), V(1.6, PY + .009, 2.42), [0
 kvadr(.62, .012, 1.0, chlup('#4a4240', '#6b606088'), V(1.78, PY + .006, 3.52)); kvadr(.42, .02, .68, chlup('#2f5210', '#5f8c2688'), V(1.82, PY + .02, 3.52));
 { const z0 = 2.02, z1 = 2.92, y = PY + .43, x0 = 1.68, x1 = 2.07; for (const x of [x0 + .02, x1 - .02]) trubka(M.ocel, .011, [V(x, PY + .01, z0 + .05), V(x, y - .02, z0 + .05), V(x, y - .02, z1 - .05), V(x, PY + .01, z1 - .05)], .09); kvadr(x1 - x0, .025, z1 - z0, M.drevoT, V((x0 + x1) / 2, y, (z0 + z1) / 2)); kvadr(x1 - x0 - .05, .012, z1 - z0 - .1, chlup('#8a7c6a', '#b5a78f88'), V((x0 + x1) / 2, y + .017, (z0 + z1) / 2)); }
 { const o = dej(new THREE.SphereGeometry(.16, 28, 16), mat('#a3161f', .9), V(1.64, PY + .03, 2.72)); o.scale.set(.75, .22, 1); }
-dil('P1', g => { g.add(buldocek()); g.position.set(1.2, PY, 3.12); g.rotation.y = -1.85; g.scale.setScalar(1.08); });
-dil('P2', g => { g.add(cerny()); g.position.set(1.83, PY + .03, 2.48); g.rotation.y = -Math.PI / 2 - .12; g.scale.setScalar(1.12); });
+const PSI = []; dil('P1', g => { const p = buldocek(); PSI.push(p.userData.ocas); g.add(p); g.position.set(1.2, PY, 3.12); g.rotation.y = -1.85; g.scale.setScalar(1.08); });
+dil('P2', g => { const p = cerny(); PSI.push(p.userData.ocas); g.add(p); g.position.set(1.83, PY + .03, 2.48); g.rotation.y = -Math.PI / 2 - .12; g.scale.setScalar(1.12); });
 
 // ---------- levá stěna u schodů ----------
 const levaPlus = skupina(() => {
@@ -150,10 +150,10 @@ const levaPlus = skupina(() => {
 }, scene);
 // ---------- tabule s postupy: jedna dlaždice = jeden postup ----------
 const DLAZDICE = [];
-{ const o = cil; cil = levaPlus; const S = 5, w = .355, h = .41, m = .02, x0 = 2.17, yT = 2.2, poradi = ['tuha', 'plyn', 'np2', 'horko', 'proud', 'solar', 'voda', 'dopustit', 'zahrada', 'studna'], BARVY = { tuha: '#c23b22', plyn: '#c23b22', np2: '#c23b22', solar: '#1f62b5', voda: '#1f62b5', dopustit: '#1f62b5', zahrada: '#1f62b5', horko: '#f2cf4a', proud: '#f2cf4a', studna: '#f2cf4a' };
+{ const o = cil; cil = levaPlus; const S = 4, w = .449, h = .41, m = .02, x0 = 2.17, yT = 2.2, poradi = POSTUPY.map(q => q.id), BARVY = { tuha: '#c23b22', plyn: '#c23b22', np2: '#c23b22', solar: '#1f62b5', zahrada: '#1f62b5', horko: '#f2cf4a', proud: '#f2cf4a', studna: '#f2cf4a' };
   kvadr(.02, h * 2 + m * 3, S * (w + m) + m, mat('#1b2226', .6), V(.022, yT - h - m / 2, x0 + (S * (w + m) - m) / 2));
   poradi.forEach((id, i) => { const p = POSTUPY.find(q => q.id === id), c = BARVY[id], ink = c === '#f2cf4a' ? '#1b2226' : '#ffffff';
-    const t = platno(426, 492, (g, W0, H0) => { g.fillStyle = c; g.fillRect(0, 0, W0, H0); g.fillStyle = ink; g.font = '700 58px Barlow, system-ui, sans-serif'; const r = []; let l = ''; for (const s of p.n.replace('2. NP', '2.\u00a0NP').split(' ')) { if (l && g.measureText(l + ' ' + s).width > W0 - 64) { r.push(l); l = s; } else l = l ? l + ' ' + s : s; } r.push(l); r.forEach((q, k) => g.fillText(q, 32, 84 + k * 64)); g.font = '500 38px Barlow, system-ui, sans-serif'; const n = p.kroky.length; g.fillText(n + (n < 5 ? ' kroky' : ' kroků'), 32, H0 - 36); g.beginPath(); g.moveTo(W0 - 74, H0 - 66); g.lineTo(W0 - 34, H0 - 47); g.lineTo(W0 - 74, H0 - 28); g.fill(); });
+    const t = platno(539, 492, (g, W0, H0) => { g.fillStyle = c; g.fillRect(0, 0, W0, H0); g.fillStyle = ink; g.font = '700 58px Barlow, system-ui, sans-serif'; const r = []; let l = ''; for (const s of p.n.replace('2. NP', '2.\u00a0NP').split(' ')) { if (l && g.measureText(l + ' ' + s).width > W0 - 64) { r.push(l); l = s; } else l = l ? l + ' ' + s : s; } r.push(l); r.forEach((q, k) => g.fillText(q, 32, 84 + k * 64)); g.font = '500 38px Barlow, system-ui, sans-serif'; const n = p.kroky.length; g.fillText(n + (n < 5 ? ' kroky' : ' kroků'), 32, H0 - 36); g.beginPath(); g.moveTo(W0 - 74, H0 - 66); g.lineTo(W0 - 34, H0 - 47); g.lineTo(W0 - 74, H0 - 28); g.fill(); });
     const mm = [mat(c, .55), new THREE.MeshStandardMaterial({ map: t, roughness: .55, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .22 })], q = dej(new THREE.BoxGeometry(w, h, .022), [mm[0], mm[0], mm[0], mm[0], mm[1], mm[0]], V(.044, yT - h / 2 - Math.floor(i / S) * (h + m), x0 + w / 2 + (S - 1 - i % S) * (w + m)), [0, Math.PI / 2, 0]); q.userData.postup = id; DLAZDICE.push(q); });
   cil = o; }
 const svitidlo = new THREE.MeshStandardMaterial({ color: '#fffdf4', emissive: '#fff3d6', emissiveIntensity: 1.3 });
@@ -252,7 +252,6 @@ dil('F2', () => { const p = W(920, 840, .06); kvadr(.29, .21, .12, M.krabF, p); 
 const KNOFLIKY = {}, KOLEBKY = {};
 for (const [id, x, y] of [['F2', 883, 818], ['F4', 921, 817], ['F5', 961, 816], ['F3', 878, 862]]) dil(id, () => { valec(.016, .018, .03, M.cerna, W(x, y, .136), [Math.PI / 2, 0, 0]); if (id !== 'F4' && id !== 'F5') KNOFLIKY[id] = skupina(q => { q.position.copy(W(x, y, .153)); kvadr(.006, .026, .008, M.bila, V(0, 0, 0)); }); });
 dil('F6', () => { kvadr(.1, .055, .06, M.bila, W(872, 778, .05)); for (const x of [860, 885]) valec(.02, .02, .01, M.sedy, W(x, 778, .084), [Math.PI / 2, 0, 0]); });
-kvadr(.15, .05, .08, M.modra, W(942, 766, .1), [0, 0, .06]);
 trubka(M.cerna, .006, [W(1010, 640, .05), W(1020, 570, .03), W(1040, 560, .03)]); trubka(M.izolace, .008, [W(1040, 640, .04), W(1060, 672, .05), W(1085, 672, .06)]);
 
 // ---------- levá stěna: filtr ----------
@@ -267,20 +266,54 @@ kvadr(.02, .03, .42, M.drevoT, V(.01, .95, .72)); for (const z of [.58, .72, .86
 trubka(M.drevo, .0115, [V(.09, 2.3, .98), V(.3, .02, 1.02)]);
 
 // ---------- kotel Rojek ----------
-dil('H1', g => {
+let celoT; dil('H1', g => {
   g.position.set(KX + KW / 2, 0, KZ + KD / 2);
   const celo = platno(620, 1240, (c, w, h) => {
     c.fillStyle = '#26282a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c92a1c'; c.fillRect(0, 0, w, 420); c.fillStyle = '#1c1d1f'; c.fillRect(0, 420, w, 26);
     c.fillStyle = '#111'; c.fillRect(56, 70, 160, 100); c.fillStyle = '#f3e7c0'; c.fillRect(68, 82, 66, 76); c.fillRect(140, 82, 66, 76); c.strokeStyle = '#222'; c.lineWidth = 5; c.beginPath(); c.moveTo(100, 150); c.lineTo(86, 100); c.moveTo(172, 150); c.lineTo(192, 104); c.stroke();
     c.fillStyle = '#f0c419'; c.beginPath(); c.roundRect(200, 220, 330, 120, 26); c.fill(); c.fillStyle = '#1c1d1f'; c.beginPath(); c.roundRect(212, 232, 306, 96, 18); c.fill(); c.fillStyle = '#f0c419'; c.font = '900 74px sans-serif'; c.textAlign = 'center'; c.fillText('ROJEK', 365, 306);
   });
-  const mk = [smap(celo, { roughness: .45, metalness: .1 }), M.kotel, M.litina, M.litina, M.kotel, M.kotel]; dej(new THREE.BoxGeometry(KW, KH - .06, KD), mk, V(0, KH / 2 + .02, 0));
+  celoT = celo; const mk = [smap(celo, { roughness: .45, metalness: .1 }), M.kotel, M.litina, M.litina, M.kotel, M.kotel]; dej(new THREE.BoxGeometry(KW, KH - .06, KD), mk, V(0, KH / 2 + .02, 0));
   kvadr(KW + .05, .025, KD + .05, M.litina, V(0, KH - .0, 0)); kvadr(KW - .06, .05, KD - .06, M.cerna, V(0, .025, 0));
 });
 const F = KX + KW, FZ = KZ + KD / 2;
 dil('H12', () => { kvadr(.035, .29, .4, M.litina, V(F + .015, .56, FZ)); valec(.075, .075, .02, M.cerna, V(F + .04, .58, FZ), [0, 0, Math.PI / 2], 36); for (let i = 0; i < 4; i++) { const s = dej(new THREE.CircleGeometry(.062, 12, i * Math.PI / 2, Math.PI / 4), M.sedy, V(F + .0512, .58, FZ), [0, Math.PI / 2, 0]); s.castShadow = false; } trubka(M.ocel, .008, [V(F + .05, .63, FZ + .15), V(F + .07, .5, FZ + .17)]); });
-dil('H13', () => { kvadr(.035, .22, .4, M.litina, V(F + .015, .255, FZ)); trubka(M.ocel, .008, [V(F + .05, .32, FZ + .15), V(F + .07, .2, FZ + .17)]); });
+// dvířka se závěsem vpravo při pohledu zepředu: uvnitř skupiny je závěs v nule a dvířka vedou ve směru z
+const HZ = FZ - .2, zaves = (x, y, f) => skupina(g => { g.position.set(x, y, HZ); f(g); });
+const saze = smap(platno(256, 128, (g, w, h) => { g.fillStyle = '#0b0a09'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = ['#2a2522', '#171412', '#3a332d'][i % 3]; g.fillRect(nahoda() * w, h * (1 - nahoda() ** 2 * .7), 2 + nahoda() * 7, 2); } }), { roughness: 1 });
+const otvor = (y, h) => { const o = dej(new THREE.PlaneGeometry(.37, h), saze, V(F + .0015, y, FZ), [0, Math.PI / 2, 0]); o.castShadow = false; };
+let dvirkaH13, dvirkaH15; otvor(.255, .19); otvor(.86, .15);
+dil('H13', () => { dvirkaH13 = zaves(F - .002, .255, () => { kvadr(.035, .22, .4, M.litina, V(.017, 0, .2)); trubka(M.ocel, .008, [V(.052, .065, .35), V(.072, -.055, .37)]); }); });
+{ const t = celoT.clone(); t.repeat.set(.8, .18 / 1.07); t.offset.set(.1, .72 / 1.07); t.needsUpdate = true; const c = M.cervena; dvirkaH15 = zaves(F + .002, .86, () => kvadr(.008, .18, .4, [smap(t, { roughness: .45, metalness: .1 }), M.cerna, c, c, c, c], V(.004, 0, .2))); }
 citlive('H15', .02, .17, .4, V(F + .02, .86, FZ));
+// ---------- krátké scénky: čištění palivových cest a vyhrabání popela ----------
+const plynule = (t, a, b) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+const nastroj = (hlava, L) => skupina(g => { valec(.0055, .0055, L, M.ocel, V(L / 2, 0, 0), [0, 0, Math.PI / 2], 10); valec(.014, .012, .13, M.drevo, V(L + .05, 0, 0), [0, 0, Math.PI / 2], 14); hlava(); g.visible = false; });
+const popelM = mat('#8d8780', 1), sazeM = mat('#161412', 1);
+const drobky = (n, m, r) => Array.from({ length: n }, () => { const o = dej(new THREE.IcosahedronGeometry(r * (.6 + nahoda() * .8), 0), m, V(0, 0, 0), [nahoda() * 3, nahoda() * 3, 0]); o.visible = false; o.raycast = () => {}; o.userData.n = [nahoda(), nahoda(), nahoda()]; return o; });
+const stetka = nastroj(() => { const m = mat('#c4161f', .8); valec(.024, .024, .13, m, V(0, 0, 0), [0, 0, Math.PI / 2], 16); for (let i = 0; i < 9; i++) valec(.031, .031, .005, m, V(-.06 + i * .015, 0, 0), [0, 0, Math.PI / 2], 14); }, .5);
+const hrablo = nastroj(() => kvadr(.006, .07, .17, M.litina, V(0, -.01, 0)), .55);
+const sazky = drobky(16, sazeM, .007), hrudky = drobky(27, popelM, .015);
+const TX = F + .21, vana = skupina(g => { const h = .1, w = .27, d = .42, p = mat('#9aa0a5', .4, .8); kvadr(w, .006, d, p, V(TX, .004, FZ)); for (const q of [-1, 1]) { kvadr(w, h, .006, p, V(TX, h / 2, FZ + q * d / 2)); kvadr(.006, h, d, p, V(TX + q * w / 2, h / 2, FZ)); } g.visible = false; });
+const kupa = dej(new THREE.SphereGeometry(1, 28, 12, 0, 7, 0, Math.PI / 2), popelM, V(TX, .008, FZ)); { const P = kupa.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + .1 * Math.sin(x * 9 + z * 5) * Math.sin(z * 11 - y * 7) + .05 * Math.sin(x * 23 + z * 19); P.setXYZ(i, x * k, y * k * (y > .02 ? 1 : 0), z * k); } kupa.geometry.computeVertexNormals(); } kupa.visible = false; kupa.raycast = () => {};
+const SCENKY = {
+  // t v sekundách, null = uklidit
+  cisteni: { D: 7.5, klid: 2.7, f(t) {
+    const je = t !== null; t ??= 0; dvirkaH15.rotation.y = je ? 1.95 * (plynule(t, .1, 1) - plynule(t, 6.5, 7.4)) : 0; stetka.visible = je && t > .7 && t < 6.6;
+    // čtyři tahy, pokaždé v jiném místě otvoru
+    const q = (t - 1.6) / 1.1, i = Math.max(0, Math.min(3, Math.floor(q))), ven = plynule(t, .7, 1.6) - plynule(t, 6, 6.6), z = [.1, -.06, .04, -.11], k = plynule(q, i, i + .3), zz = i ? z[i - 1] + (z[i] - z[i - 1]) * k : z[0];
+    stetka.position.set(F + .1 + (1 - ven) * .35 - (q > 0 && q < 4 ? .27 * (1 - Math.cos((q % 1) * 2 * Math.PI)) / 2 : 0), .865, FZ + zz);
+    sazky.forEach((o, n) => { const [a, b, c] = o.userData.n, u = (t - 2.3 - (n % 4) * 1.1 - a * .3) / .75; o.visible = je && u > 0; const w = Math.min(1, u); o.position.set(F + .05 + b * .12 * (.4 + w), Math.max(.006, .8 - .8 * w * w), FZ + z[n % 4] + (c - .5) * .16); });
+  } },
+  popel: { D: 9, klid: 5.2, f(t) {
+    const je = t !== null; t ??= 0; dvirkaH13.rotation.y = je ? 1.95 * (plynule(t, .1, 1) - plynule(t, 7.9, 8.8)) : 0; hrablo.visible = je && t > .8 && t < 7.9; vana.visible = je;
+    const q = (t - 1.7) / 1.8, i = Math.max(0, Math.min(2, Math.floor(q))), u = q - i, z = [.07, -.08, 0], ven = plynule(t, .8, 1.7) - plynule(t, 7.1, 7.8);
+    const tah = q > 0 && q < 3 ? plynule(u, 0, .35) - plynule(u, .42, .85) : 0, x = F + .13 + (1 - ven) * .4 - .33 * tah, zz = i ? z[i - 1] + (z[i] - z[i - 1]) * plynule(u, 0, .3) : z[0];
+    hrablo.position.set(x, .215, FZ + zz); hrablo.rotation.z = .16;
+    hrudky.forEach((o, n) => { const [a, b, c] = o.userData.n, j = n % 3, s = q - j; o.visible = je && s > .42 && s < 1.02; const pad = Math.max(0, (s - .6 - a * .2) / .2); o.position.set(Math.min(TX + .07, x + .02 + b * .09), Math.max(.03, .175 + c * .025 - .15 * pad * pad), FZ + z[j] + (c - .5) * .17); });
+    const v = [0, 1, 2].reduce((w, j) => w + plynule(q, j + .7, j + 1), 0) / 3; kupa.visible = je && v > .01; kupa.scale.set(.125 * (.6 + .4 * v), .1 * v, .2 * (.6 + .4 * v));
+  } }
+};
 dil('H11', () => { const o = kvadr(.012, .095, .15, M.litina, V(F + .001, 1.012, FZ + .135)); o.material = PRUHL; o.castShadow = false; });
 dil('H14', () => { valec(.014, .014, .07, M.mosaz, V(F - .03, KH + .04, KZ + .06)); trubka(M.ocel, .006, [V(F - .03, KH + .08, KZ + .06), V(F + .07, KH + .06, KZ + .06)]); for (let y = .2; y < KH + .05; y += .022) dej(new THREE.TorusGeometry(.0065, .0018, 5, 8), M.ocel, V(F + .07, y, KZ + .06), [0, (y / .022 | 0) % 2 * Math.PI / 2, 0]); });
 dil('H8', () => { valec(.014, .014, .07, M.mosaz, V(KX - .03, .3, .5), [0, 0, Math.PI / 2], 8); valec(.017, .017, .02, M.litina, V(KX - .065, .3, .5), [0, 0, Math.PI / 2], 12); kvadr(.004, .045, .011, M.paka, V(KX - .035, .33, .515)); });
@@ -302,7 +335,16 @@ skupina(g => { g.position.set(1.8, 0, .72); valec(.13, .14, .36, M.drevoT, V(0, 
 // Ve skutečnosti je hned za stěnou s trubkami. V modelu stojí vedle, aby byl vidět, trubky k němu vedou za zdí.
 const zaobleny = (w, h, d, r, m, p) => { const t = new THREE.Shape(), x = -w / 2, y = -h / 2; t.moveTo(x + r, y); t.lineTo(x + w - r, y); t.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); t.lineTo(x + w, y + h - r); t.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); t.lineTo(x + r, y + h); t.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); t.lineTo(x, y + r); t.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); const b = Math.min(.008, d / 4), g = new THREE.ExtrudeGeometry(t, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 8 }); g.translate(0, 0, -d / 2 + b); return dej(g, m, p); };
 const vlnovec = (m, r, body, n = 34) => { const k = new THREE.CatmullRomCurve3(body); dej(new THREE.TubeGeometry(k, 44, r, 12), m); for (let i = 0; i <= n; i++) { const o = dej(new THREE.TorusGeometry(r * 1.04, r * .17, 6, 16), m, k.getPoint(i / n)); o.lookAt(k.getPoint(i / n).add(k.getTangent(i / n))); } };
-const displej = new THREE.MeshStandardMaterial({ color: '#10201a', emissive: '#7dffb0', emissiveIntensity: .35, roughness: .2 });
+// tři režimy kotle, stejný obrázek je na displeji i na tlačítkách
+const REZIMY = {
+  off: ['Vypnuto', 'Kotel nehřeje vodu ani netopí. Tak má být, když se topí pevnými palivy.', 'M12 3v9M7 6.4a7.5 7.5 0 1 0 10 0'],
+  zima: ['Sněhulák', 'Topení i ohřev vody. Vždy se nejdřív ohřeje voda a teprve potom se topí.', 'M12 11.2a5 5 0 1 0 .01 0M12 5a3.1 3.1 0 1 0 .01 0M8.6 5h6.8M10 4.8V2h4v2.8M7.2 14L3 11M16.8 14l4.2-3'],
+  leto: ['Deštník', 'Letní režim, kotel jen ohřívá vodu.', 'M3 12a9 8.5 0 0 1 18 0zM12 3.5V2M12 12v7a2.2 2.2 0 0 0 4.4 0']
+};
+const displejT = platno(200, 120, () => {}); let rezimTed = '';
+function rezim(k) { if (k === rezimTed) return; rezimTed = k; const g = displejT.image.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = k === 'off' ? '#0d1a26' : '#1f4a74'; g.fillRect(0, 0, 200, 120); g.translate(46, 6); g.scale(4.5, 4.5); g.strokeStyle = '#ffffff'; g.lineWidth = 1.9; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(REZIMY[k][2])); displejT.needsUpdate = true; }
+rezim('zima');
+const displej = new THREE.MeshStandardMaterial({ color: '#000000', emissive: '#ffffff', emissiveMap: displejT, emissiveIntensity: .75, roughness: .2 });
 const PLX = 2.98, PLY = 1.5;
 const plyn = skupina(g => {
   g.position.set(PLX, 0, 0); const B = PLY, dr = smap(platno(256, 512, (q, w, h) => { q.fillStyle = '#c99a63'; q.fillRect(0, 0, w, h); for (let i = 0; i < 240; i++) { q.fillStyle = nahoda() > .5 ? '#e0b98444' : '#94683a33'; q.fillRect(nahoda() * w, nahoda() * h, 1 + nahoda() * 2, 60 + nahoda() * 260); } }), { roughness: .5 });
@@ -335,6 +377,14 @@ const zaZdi = skupina(() => { [[908, 604], [877, 640], [816, 700], [781, 612]].f
 // ---------- Darling, samostatná místnost ----------
 // Přesná poloha místnosti vůči kotelně není známá, v modelu stojí vlevo od schodů.
 const zelenaL = new THREE.MeshPhysicalMaterial({ color: '#12502a', roughness: .3, clearcoat: .7, clearcoatRoughness: .2 });
+// zástrčka: 0 = leží na zemi, 1 = je v zásuvce; kabel se pokaždé natáhne za ní
+let zastr = null, kabel = null; const NA_ZEMI = new THREE.Quaternion().setFromUnitVectors(V(0, 0, -1), V(.7, 0, .7).normalize()), ROVNE = new THREE.Quaternion();
+function zastrcka(u) {
+  if (!zastr) { zastr = skupina(() => { valec(.026, .02, .075, M.bila, V(0, 0, .02), [-Math.PI / 2, 0, 0]); valec(.029, .029, .028, M.paka, V(0, 0, -.03), [Math.PI / 2, 0, 0]); for (let i = 0; i < 4; i++) valec(.0035, .0035, .03, M.mosaz, V(.013 * Math.cos(i * 1.57 + .8), .013 * Math.sin(i * 1.57 + .8), -.05), [Math.PI / 2, 0, 0], 8); }); kabel = dej(new THREE.BufferGeometry(), M.cerna); }
+  const e = plynule(u, 0, .75), z = plynule(u, .78, 1), P = V(.28, .035, 1.06).lerp(V(.12, 1.27, .2), e); P.y += Math.sin(e * Math.PI) * .12; P.z += Math.sin(e * Math.PI) * .12 - z * .088; zastr.position.copy(P); zastr.quaternion.slerpQuaternions(NA_ZEMI, ROVNE, plynule(u, 0, .6));
+  const T = V(0, 0, .055).applyQuaternion(zastr.quaternion).add(P), T2 = V(0, 0, .13).applyQuaternion(zastr.quaternion).add(P); T2.y = Math.max(.02, T2.y - .03 * e); const m = (a, b) => a.clone().lerp(b, e);
+  const k = new THREE.CatmullRomCurve3([V(.4, .43, .62), m(V(.22, .28, .7), V(.3, .3, .68)), m(V(.14, .03, .74), V(.2, .3, .62)), m(V(.14, .022, .9), V(.14, .75, .42)), T2, T]); kabel.geometry.dispose(); kabel.geometry = new THREE.TubeGeometry(k, 56, .0065, 10);
+}
 const darling = skupina(g => {
   g.position.set(-1.62, 0, 3.1);
   const dl = smap(platno(512, 512, (q, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { q.fillStyle = ['#a58f80', '#9b8474', '#ad9a8b'][(i * 3 + j * 5) % 3]; q.fillRect(i * 64, j * 64, 64, 64); q.strokeStyle = '#6d5c50'; q.lineWidth = 3; q.strokeRect(i * 64, j * 64, 64, 64); } }), { roughness: .6 });
@@ -352,7 +402,7 @@ const darling = skupina(g => {
   ventil('J6', V(.8, .6, .86), 'x', 0, .15, M.paka, '-x', .95); trubka(M.plast, .02, [V(.8, .6, .56), V(.8, .6, 1.02), V(1.36, .6, 1.02), V(1.36, 1.86, 1.02), V(1.36, 1.86, -2.35), V(1.36, 1.72, -2.35), V(1.68, 1.72, -2.35)], .07);
   trubka(M.ocel, .009, [V(.8, .6, .5), V(.69, .6, .5), V(.69, .36, .56)]); ventil('J7', V(.69, .47, .528), 'y', 180, .06, M.paka, 'z', .52);
   dil('J9', () => { trubka(M.modra, .0115, [V(.69, .35, .56), V(.69, .16, .6), V(.72, .03, .8), V(.62, .02, 1.0)], .09); for (let i = 0; i < 4; i++) dej(new THREE.TorusGeometry(.15 - (i % 2) * .014, .0115, 10, 48), M.modra, V(.56, .015 + i * .021, 1.16), [Math.PI / 2, 0, i]); valec(.015, .013, .05, M.oranz, V(.7, .09, 1.2), [.4, 0, .6]); });
-  dil('J8', () => { zaobleny(.09, .13, .05, .01, M.bila, V(.12, 1.28, .025)); valec(.031, .031, .03, M.paka, V(.12, 1.27, .06), [Math.PI / 2, 0, 0]); valec(.034, .034, .008, M.bila, V(.12, 1.31, .07), [1.0, 0, 0]); trubka(M.cerna, .0065, [V(.4, .43, .62), V(.2, .3, .7), V(.14, .03, .72), V(.14, .025, .92), V(.24, .03, 1.02)], .1); valec(.025, .02, .08, M.bila, V(.27, .035, 1.05), [Math.PI / 2, 0, -.8]); valec(.022, .022, .03, M.paka, V(.31, .035, 1.09), [Math.PI / 2, 0, -.8]); });
+  dil('J8', () => { zaobleny(.09, .13, .05, .01, M.bila, V(.12, 1.28, .025)); valec(.031, .031, .03, M.paka, V(.12, 1.27, .06), [Math.PI / 2, 0, 0]); valec(.034, .034, .008, M.bila, V(.12, 1.31, .07), [1.0, 0, 0]); zastrcka(0); });
 }, scene);
 
 // ---------- neon ----------
@@ -390,4 +440,4 @@ const zadni = new THREE.DirectionalLight('#dfe9ff', 1.5); zadni.position.set(.4,
 const bocni = new THREE.DirectionalLight('#ffe9d2', .8); bocni.position.set(-3, 3, 2.5); scene.add(bocni);
 
 
-export { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, HLOUBKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, dej, mat };
+export { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, HLOUBKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, dej, mat, SCENKY, REZIMY, rezim, zastrcka, PSI };

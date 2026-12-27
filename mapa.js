@@ -51,8 +51,8 @@ const PRVKY = [
   { id: 'E6', x: 1640, y: 880, sym: 'hlava', b: [0, 42], nazev: 'Bílá hlavice 1. NP', vidim: 'Bílá hlavice s kabelem.', napis: '1.NP', odhad: 'Elektrická hlavice, kterou otevírá regulátor F1.', deda: 'Přízemí, 1. a 2. poschodí mají samostatnou automatickou regulaci elektroventily.', foto: 1099 },
   { id: 'E7', x: 1720, y: 880, sym: 'hlava', b: [0, 42], nazev: 'Bílá hlavice přízemí', vidim: 'Bílá hlavice s kabelem.', napis: 'PŘ', odhad: 'Elektrická hlavice, kterou otevírá regulátor F1.', deda: 'Přízemí, 1. a 2. poschodí mají samostatnou automatickou regulaci elektroventily.', foto: 1099 },
   { id: 'E8', x: 1590, y: 1205, sym: 'vypust', b: [40, 0], nazev: 'Kohoutek pod soklem', vidim: 'Malý vývod ve spodní zdi, vedle něj další tři zašlé armatury.', odhad: 'Vypouštění větví do pater.', foto: 1099 },
-  { id: 'F1', x: 1665, y: 432, sym: 'regulator', b: [-140, 0], nazev: 'Regulátor pater Auraton 4D Pro', vidim: 'Pod krytem svítí červená kontrolka 230V, zelená KOTEL a zelená u okruhu 2. Okruhy 1, 3 a 4 nesvítí. Vpravo je vypínač.', napis: '230V, KOTEL. 1 přízemí, 2 1.NP, 3 2.NP, 4 koupelny', odhad: 'Při focení si teplo říkalo jen 1. NP a regulátor proto dával pokyn kotli.', deda: 'Přízemí, 1. a 2. poschodí mají samostatnou automatickou regulaci elektroventily. Koupelny se zapínají samy, když topí některé patro.', foto: 1099 },
-  { id: 'F2', x: 1255, y: 815, sym: 'prepinac', b: [0, 40], nazev: 'Přepínač Kotel tuhé', vidim: 'Zelený přepínač s polohami 0 a 1, na fotce zřejmě na 0.', napis: 'Ovládání čerpadla, KOTEL TUHÉ', odhad: 'Zapíná čerpadlo kotle na pevná paliva.', deda: 'Zapíná se, když se topí pevnými palivy. Po zapnutí se červeně rozsvítí F4.', foto: 1099 },
+  { id: 'F1', x: 1665, y: 432, sym: 'regulator', b: [-140, 0], nazev: 'Regulátor pater Auraton 4D Pro', vidim: 'Pod krytem svítí červená kontrolka 230V, zelená KOTEL a zelená u okruhu 2. Okruhy 1, 3 a 4 nesvítí. Vpravo je vypínač.', napis: '230V, KOTEL. 1 přízemí, 2 1.NP, 3 2.NP, 4 koupelny', odhad: 'Při focení si teplo říkalo jen 1. NP a regulátor proto dával pokyn kotli.', deda: 'Přízemí, 1. a 2. poschodí mají samostatnou automatickou regulaci elektroventily. Koupelny se zapínají samy, když topí některé patro. Termostaty jsou v jednotlivých patrech, ne v téhle krabici.', foto: 1099 },
+  { id: 'F2', x: 1255, y: 815, sym: 'prepinac', b: [0, 40], nazev: 'Přepínač Kotel tuhé', vidim: 'Zelený přepínač s polohami 0 a 1, na fotce zřejmě na 0.', napis: 'Ovládání čerpadla, KOTEL TUHÉ', odhad: 'Zapíná čerpadlo kotle na pevná paliva.', deda: 'Zapíná se, když se topí pevnými palivy: otočí se trochu doprava. Po zapnutí se červeně rozsvítí F4.', foto: 1099 },
   { id: 'F3', x: 1255, y: 905, sym: 'prepinac', b: [40, 0], nazev: 'Přepínač Termostat podkroví', vidim: 'Přepínač s polohami 0 a 1, na fotce zřejmě na 0.', napis: 'TERMOSTAT PODKROVÍ', deda: 'Termostat podkroví. Aby se ve 2. NP topilo, otočí se asi o 30 stupňů doprava. Když se nezapne, topí se tam jen koupelna. Dá se zapnout i při přehřátí kotle.', foto: 1099 },
   { id: 'F4', x: 1345, y: 815, sym: 'kontrolka', b: [0, 40], nazev: 'Kontrolka Provoz čerpadla', vidim: 'Kulatá kontrolka přelepená černou páskou.', napis: 'Provoz čerpadla', deda: 'Rozsvítí se červeně, když se zapne přepínač F2.', foto: 1099 },
   { id: 'F5', x: 1435, y: 815, sym: 'kontrolka', b: [0, 40], nazev: 'Alarm přetopení', vidim: 'Kulatý černý bzučák.', napis: 'ALARM přetopení', odhad: 'Podle nápisu měl hlásit přetopení. Jestli je odpojený, nebo jen nehouká, zatím nevíme.', deda: 'Žádný zvukový alarm není. Při přehřátí fungují tři přetlakové ventily: v plynovém kotli, pod bojlerem (B4) a za kotlem na pevná paliva (H7).', foto: 1099 },
@@ -144,64 +144,57 @@ const PREPNUTI = [
 // od = v kroku je něco, co děda neřekl (vypíše se červeně)
 const TUHA = { D9: 0, D6: 0, D7: 0, C2: 270, C3: 270 };
 const POSTUPY = [
-  { id: 'tuha', n: 'Topit pevnými palivy', kroky: [
+  { id: 'tuha', n: 'Topení pevnými palivy', kroky: [
     { t: 'Zkontrolujte tlak na C5. Může být nejvýš 150.', ids: ['C5'] },
-    { t: 'Vypněte plynový kotel na panelu I2.', ids: ['I2'], od: 'Že má být vypnutý, víme. Že se vypíná hned na začátku, je můj odhad.' },
+    { t: 'Vypněte plynový kotel na panelu I2.', ids: ['I2'], rez: 'off', stit: { I2: 'vypnout' }, od: 'Že má být vypnutý, víme. Že se vypíná hned na začátku, je můj odhad.' },
     { t: 'Zavřete D9: páčku dejte vodorovně. Tím se odstaví plynový kotel.', ids: ['D9'], pol: { D9: 0 } },
     { t: 'Otevřete D6 a D7: obě páčky dejte vodorovně. Tím se pustí topení.', ids: ['D6', 'D7'], pol: { D6: 0, D7: 0 } },
     { t: 'Jen když má kotel ohřívat i vodu na sprchování: otevřete C2 a C3, obě páčky dejte svisle. Jinak je nechte vodorovně.', ids: ['C2', 'C3'], pol: { C2: 270, C3: 270 } },
-    { t: 'Zapněte čerpadlo přepínačem F2. Kontrolka F4 se rozsvítí červeně.', ids: ['F2', 'F4'], od: 'Že má být zapnuté, víme. Že se zapíná až po ventilech, je můj odhad.' },
-    { t: 'Vyčistěte palivové cesty v kotli červenou štětkou. Visí na věšáku vlevo.', ids: ['H15'], foto: [['k-cesty', 'Otevřená dvířka H15 při čištění']], od: 'Čistěte jen vychladlý kotel, to doplňuji sám.' },
-    { t: 'Otevřete spodní dvířka H13, vyčistěte rošt a spodek kotle a popel vyhrabte ven.', ids: ['H13', 'H12'], foto: [['k-rost', 'Rošt je vidět dvířky H12, popel je za H13'], ['k-popel', 'Vyhrabování popela hrablem']], od: 'Popel dávejte do kovové nádoby, to doplňuji sám.' },
-    { t: 'Případně zvedněte termostaty v patrech.', ids: ['F1'], od: 'Důvod doplňuji sám: regulátor F1 pak nejspíš pustí okruhy topení a teplo z kotle má kam odejít.' },
+    { t: 'Zapněte čerpadlo přepínačem F2: otočte ho trochu doprava, z 0 na 1. Kontrolka F4 se rozsvítí červeně.', ids: ['F2', 'F4'], f2: 1, stit: { F2: 'zapnout' }, od: 'Že má být zapnuté, víme. Že se zapíná až po ventilech, je můj odhad.' },
+    { t: 'Vyčistěte palivové cesty v kotli červenou štětkou. Visí na věšáku vlevo.', ids: ['H15'], anim: 'cisteni', foto: [['k-cesty', 'Otevřená dvířka H15 při čištění']], od: 'Čistěte jen vychladlý kotel, to doplňuji sám.' },
+    { t: 'Otevřete spodní dvířka H13, vyčistěte rošt a spodek kotle a popel vyhrabte ven.', ids: ['H13', 'H12'], anim: 'popel', foto: [['k-rost', 'Rošt je vidět dvířky H12, popel je za H13'], ['k-popel', 'Vyhrabování popela hrablem']], od: 'Popel dávejte do kovové nádoby, to doplňuji sám.' },
+    { t: 'Případně zvedněte termostaty v patrech.', ids: [], misto: 'Termostaty jsou v jednotlivých patrech, ne v kotelně, proto tu není co ukázat.', od: 'Důvod doplňuji sám: pustí se tím okruhy topení a teplo z kotle má kam odejít.' },
     { t: 'Zatopte a sledujte teplotu a tlak na H11 a C5. Mezní hranice je 90 stupňů.', ids: ['H11', 'C5'] }] },
-  { id: 'plyn', n: 'Zpátky na plyn', start: TUHA, kroky: [
-    { t: 'Počkejte, až v kotli vyhoří a teploměr H3 klesne pod 50 stupňů.', ids: ['H3'] },
+  { id: 'plyn', n: 'Topení plynem', start: TUHA, stav: { f2: 1, rez: 'off' }, kroky: [
+    { t: 'Když jste topili pevnými palivy, počkejte, až v kotli vyhoří a teploměr H3 klesne pod 50 stupňů.', ids: ['H3'] },
     { t: 'Zavřete C2 a C3: obě páčky dejte vodorovně.', ids: ['C2', 'C3'], pol: { C2: 0, C3: 0 } },
     { t: 'Zavřete D6: páčku dejte svisle. D7 zavřete jen částečně, zůstane šikmo.', ids: ['D6', 'D7'], pol: { D6: 90, D7: 65 } },
-    { t: 'Vypněte čerpadlo přepínačem F2.', ids: ['F2'] },
+    { t: 'Vypněte čerpadlo přepínačem F2: vraťte ho na 0. Kontrolka F4 zhasne.', ids: ['F2', 'F4'], f2: 0, stit: { F2: 'vypnout' } },
     { t: 'Otevřete D9: páčku dejte svisle.', ids: ['D9'], pol: { D9: 270 }, od: 'Že má být při plynu svisle, víme. Že se otevírá až teď, je můj odhad.' },
-    { t: 'Zapněte plynový kotel na panelu I2. Nejdřív ohřeje vodu, teprve potom začne topit.', ids: ['I2'], od: 'Že je tohle poslední krok, je můj odhad.' }] },
-  { id: 'horko', n: 'Kotel se přehřívá', start: TUHA, kroky: [
-    { t: 'Zvyšte termostaty v patrech, aby se topilo a teplo mělo kam odejít.', ids: ['F1'] },
-    { t: 'Můžete zapnout i termostat podkroví F3: otočte ho asi o 30 stupňů doprava. Když ho nezapnete, topí se ve 2. NP jen koupelna.', ids: ['F3'], f3: 1 },
+    { t: 'Zkontrolujte, že jsou oba vypínače I4 a I5 na Z: levý na 0, pravý na 1. Jinak poteče ve sprše studená.', ids: ['I4', 'I5'], od: 'Že se to kontroluje až tady, je můj odhad.' },
+    { t: 'Zapněte plynový kotel na panelu I2 a zvolte sněhuláka (topení i voda). Nejdřív ohřeje vodu, teprve potom začne topit.', ids: ['I2'], rez: 'zima', stit: { I2: 'sněhulák' }, od: 'Že je tohle poslední krok, je můj odhad.' }] },
+  { id: 'np2', n: 'Vytopení 2. NP', kroky: [
+    { t: 'Začněte aspoň 8 hodin předem. Je tam jen podlahové topení a podobně dlouho i dohřívá.', ids: [], misto: 'Tady se zatím nic neotáčí.' },
+    { t: 'Otevřete E1: páčku dejte vodorovně.', ids: ['E1'], pol: { E1: 0 } },
+    { t: 'Přepínač F3 (termostat podkroví) otočte asi o 30 stupňů doprava. Bez něj se ve 2. NP topí jen koupelna.', ids: ['F3'], f3: 1, stit: { F3: 'o 30° doprava' } }] },
+  { id: 'horko', n: 'Kotel se přehřívá', start: TUHA, stav: { f2: 1, rez: 'off' }, kroky: [
+    { t: 'Zvyšte termostaty v patrech, aby se topilo a teplo mělo kam odejít.', ids: [], misto: 'Termostaty jsou v jednotlivých patrech, ne v kotelně, proto tu není co ukázat.' },
+    { t: 'Můžete zapnout i termostat podkroví F3: otočte ho asi o 30 stupňů doprava. Když ho nezapnete, topí se ve 2. NP jen koupelna.', ids: ['F3'], f3: 1, stit: { F3: 'o 30° doprava' } },
     { t: 'Pusťte ručně všechny okruhy topení, aby teplo mělo kam odejít. 2. NP se pouští páčkou E1 do vodorovné polohy.', ids: ['E1', 'E3', 'E4', 'E5'], pol: { E1: 0 }, od: 'Ručně znamená nejspíš páčky E3, E4 a E5 svisle. Jestli je potřeba otevřít ručně i hlavice E6 a E7, nevím.' },
     { t: 'Kotel co nejvíc uzavřete, aby do něj neproudil vzduch.', ids: ['H12', 'H13'], od: 'Že jde o růžici H12 a spodní dvířka H13, je můj odhad.' },
     { t: 'Sledujte H11 a nechoďte k ventilu H7, může z něj téct horká voda.', ids: ['H11', 'H7'], od: 'Tohle děda neřekl, je to obecná opatrnost. Studenou vodu do přehřátého kotle nedopouštějte.' }] },
-  { id: 'proud', n: 'Topím a vypadl proud', start: TUHA, kroky: [
+  { id: 'proud', n: 'Topím a vypadl proud', start: TUHA, stav: { f2: 1, rez: 'off' }, kroky: [
     { t: 'Vyberte ohniště.', ids: ['H12', 'H13'], od: 'Doplňuji od sebe: žhavé uhlíky dávejte jen do kovové nádoby a hned ven, uvolňují jedovatý oxid uhelnatý.' },
     { t: 'Utlumte hoření.', ids: ['H12', 'H13'], od: 'Čerpadlo bez proudu neběží a teplo z kotle neodchází. Že se vzduch zavírá růžicí H12 a spodními dvířky H13, je můj odhad.' },
     { t: 'Sledujte teplotu a tlak na H11. Mezní hranice je 90 stupňů.', ids: ['H11'] }] },
-  { id: 'np2', n: 'Vytopit 2. NP', kroky: [
-    { t: 'Začněte aspoň 8 hodin předem. Je tam jen podlahové topení a podobně dlouho i dohřívá.', ids: [] },
-    { t: 'Otevřete E1: páčku dejte vodorovně.', ids: ['E1'], pol: { E1: 0 } },
-    { t: 'Přepínač F3 (termostat podkroví) otočte asi o 30 stupňů doprava. Bez něj se ve 2. NP topí jen koupelna.', ids: ['F3'], f3: 1 }] },
-  { id: 'solar', n: 'Vodu ohřívá solár', kroky: [
+  { id: 'solar', n: 'Topení vody jen solárem', stav: { rez: 'leto' }, kroky: [
     { t: 'Ověřte, že vedle B1 svítí zelená kontrolka. Solár teď ohřívá vodu.', ids: ['B1'] },
-    { t: 'V létě přepněte oba vypínače současně pryč od Z: levý I4 na 1, pravý I5 na 0. Bojler pak nehřeje solár i plyn zároveň a nepřehřívá se.', ids: ['I4', 'I5'], vyp: 0 },
-    { t: 'V zimě je nechte na Z, jinak poteče ve sprše studená.', ids: ['I4', 'I5'], vyp: 1 }] },
-  { id: 'voda', n: 'Ohřívat vodu zase plynem', kroky: [
-    { t: 'Podívejte se na teploměr B6, jestli je voda v bojleru studená.', ids: ['B6'], od: 'Od kolika stupňů přepnout, zatím nevím.' },
-    { t: 'Přepněte oba vypínače současně na Z: levý I4 na 0, pravý I5 na 1. V zimě musí být na Z pořád, jinak poteče ve sprše studená.', ids: ['I4', 'I5'], vyp: 1 },
-    { t: 'Na panelu I2 zvolte v létě deštník (jen voda), v zimě sněhuláka (topení i voda). Kotel vždy nejdřív ohřeje vodu, teprve potom topí.', ids: ['I2'] }] },
-  { id: 'dopustit', n: 'Dopustit vodu do topení', kroky: [
-    { t: 'Podívejte se na tlak na C5.', ids: ['C5'] },
-    { t: 'Připojte externí hadici k C6.', ids: ['C6'] },
-    { t: 'Pomalu dopouštějte a sledujte C5. Nejvýš do 150.', ids: ['C6', 'C5'] },
-    { t: 'Zavřete C6 a hadici odpojte.', ids: ['C6'], od: 'Tenhle krok jsem doplnil sám.' }] },
+    { t: 'V létě přepněte oba vypínače současně pryč od Z: levý I4 na 1, pravý I5 na 0. Bojler pak nehřeje solár i plyn zároveň a nepřehřívá se.', ids: ['I4', 'I5'], vyp: 0, stit: { I4: 'na 1', I5: 'na 0' } },
+    { t: 'Když je podle teploměru B6 voda studená, přepněte oba vypínače současně zpátky na Z a na panelu I2 nechte v létě deštník. Vodu pak zase ohřívá plyn.', ids: ['I4', 'I5', 'I2', 'B6'], vyp: 1, stit: { I4: 'na Z', I5: 'na Z', I2: 'deštník' }, od: 'Od kolika stupňů přepnout, zatím nevím.' },
+    { t: 'V zimě musí být oba vypínače pořád na Z, jinak poteče ve sprše studená.', ids: ['I4', 'I5'], stit: { I4: 'na Z', I5: 'na Z' } }] },
   { id: 'zahrada', n: 'Zalévat ze studny', kroky: [
     { t: 'Zavřete velkou páčku J6: dejte ji napříč trubkou. Vede do kotelny k A1 a používá se jen v nouzi.', ids: ['J6'], pol: { J6: 90 } },
     { t: 'Připojte modrou hadici J9 k vývodu u malé páčky J7.', ids: ['J9', 'J7'] },
     { t: 'Otevřete malou páčku J7.', ids: ['J7'], pol: { J7: 90 } },
-    { t: 'Zapojte Darling do zásuvky.', ids: ['J8'] },
-    { t: 'Po zalévání Darling vypojte a zavřete J7.', ids: ['J8', 'J7'], pol: { J7: 180 }, od: 'Víme, že je Darling běžně vypnutý. Zavření J7 jsem doplnil sám.' }] },
+    { t: 'Zapojte Darling do zásuvky.', ids: ['J8'], zas: 1, stit: { J8: 'zapojit' } },
+    { t: 'Po zalévání Darling vypojte a zavřete J7.', ids: ['J8', 'J7'], pol: { J7: 180 }, zas: 0, stit: { J8: 'vypojit' }, od: 'Víme, že je Darling běžně vypnutý. Zavření J7 jsem doplnil sám.' }] },
   { id: 'studna', n: 'Neteče obecní voda', kroky: [
-    { t: 'Zavřete přívod obecní vody u vodoměru v garáži nad traktorem.', ids: [], od: 'Tenhle krok nikdy nevynechejte, voda ze studny se nesmí dostat do obecního řadu.' },
+    { t: 'Zavřete přívod obecní vody u vodoměru v garáži nad traktorem.', ids: [], misto: 'Vodoměr je v garáži, v modelu není.', od: 'Tenhle krok nikdy nevynechejte, voda ze studny se nesmí dostat do obecního řadu.' },
     { t: 'U Darlingu zavřete malou páčku J7 a velkou páčku J6 otevřete: dejte ji podél trubky.', ids: ['J6', 'J7'], pol: { J6: 0, J7: 180 } },
-    { t: 'Zapojte Darling do zásuvky 380 V. Tlak uvidíte na J3.', ids: ['J8', 'J3'] },
+    { t: 'Zapojte Darling do zásuvky 380 V. Tlak uvidíte na J3.', ids: ['J8', 'J3'], zas: 1, stit: { J8: 'zapojit' } },
     { t: 'Otevřete A1, A2 a A3. Tím se pustí voda ze studny.', ids: ['A1', 'A2', 'A3'], pol: { A1: 0 } },
     { t: 'Vodu ze studny nepijte, není pitná. Na pití a vaření mějte balenou, dokud nemáte rozbor.', ids: [] },
-    { t: 'Až obecní voda zase poteče: zavřete A1, A2, A3 a J6, odpojte Darling a teprve potom otevřete přívod obecní vody.', ids: ['A1', 'A2', 'A3', 'J6', 'J8'], pol: { A1: 270, J6: 90 }, od: 'Tenhle krok jsem doplnil sám jako opak zapojení. Před pitím nechte vodu z kohoutků chvíli odtéct.' }] }
+    { t: 'Až obecní voda zase poteče: zavřete A1, A2, A3 a J6, odpojte Darling a teprve potom otevřete přívod obecní vody.', ids: ['A1', 'A2', 'A3', 'J6', 'J8'], pol: { A1: 270, J6: 90 }, zas: 0, stit: { J8: 'vypojit' }, od: 'Tenhle krok jsem doplnil sám jako opak zapojení. Před pitím nechte vodu z kohoutků chvíli odtéct.' }] }
 ];
 const VYKLAD = [
   ['Plynový kotel', 'Základní zdroj. Ohřívá vodu i topení. Když topí plyn, musí být odstavená cesta na ohřev vody z kotle na pevná paliva.'],

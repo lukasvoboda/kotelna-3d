@@ -47,6 +47,11 @@ function srstNa(g, geo, delka, kolik, smer) { // smer(x,y,z) = [sx,sy,sz, násob
   const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); h.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); h.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
   const o = new THREE.Mesh(h, chlupy); o.receiveShadow = true; o.raycast = () => {}; g.add(o);
 }
+// ocas zvlášť, aby se dal otáčet kolem kořene
+function ocas(g, casti, koren, meze, barva, delka) {
+  const o = new THREE.Group(), v = new THREE.Group(), s = povrch(pole(casti, .02), ...meze, .0046, barva); o.position.set(...koren); v.position.set(...koren.map(q => -q)); o.add(v); g.add(o); pridej(v, s, srst, [0, 0, 0]);
+  const [a, b] = [casti[0], casti[casti.length - 1]], d = [b[3] - a[0], b[4] - a[1], b[5] - a[2]]; srstNa(v, s, delka, 2, () => [...d, 1]); g.userData.ocas = o;
+}
 const zrc = c => [c, [c[0], c[1], -c[2], c[3], c[4], -c[5], c[6], c[7], c[8]]];
 const mez = (v, a, b) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; // plynulý přechod barvy
 const vzd = (x, y, z, a, b, c) => Math.hypot(x - a, y - b, z - c);
@@ -57,7 +62,7 @@ export function buldocek() {
   const telo = [
     [-.09, .1, 0, .04, .2, 0, .092, .1], [.05, .2, 0, .075, .23, 0, .098, .085], [.08, .27, 0, .115, .345, 0, .072, .07],
     ...zrc([.095, .185, .058, .118, .03, .064, .04, .027]), ...zrc([.12, .022, .064, .145, .02, .066, .026, .023]),
-    ...zrc([-.065, .095, .075, -.02, .085, .1, .066, .05]), ...zrc([-.02, .03, .102, .06, .022, .108, .027, .022]), [-.17, .06, 0, -.185, .062, 0, .02, .014]
+    ...zrc([-.065, .095, .075, -.02, .085, .1, .066, .05]), ...zrc([-.02, .03, .102, .06, .022, .108, .027, .022])
   ];
   const hlava = [[.116, .388, 0, .116, .388, 0, .082, .082, [1, .88, 1.2]], [.148, .356, 0, .167, .354, 0, .052, .045, [1, .84, 1.42]], ...zrc([.128, .345, .054, .13, .34, .05, .038, .036]),
     ...zrc([.18, .352, .024, .172, .331, .052, .03, .025]), [.135, .306, 0, .177, .292, 0, .033, .026, [1, .72, 1.65]], ...zrc([.158, .424, .036, .148, .43, .054, .022, .022])];
@@ -83,6 +88,7 @@ export function buldocek() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 16; const q = c.getContext('2d'); for (let i = 0; i < 64; i++) for (let j = 0; j < 4; j++) { q.fillStyle = (i + j) % 2 ? '#f4f4f2' : '#111'; q.fillRect(i * 4, j * 4, 4, 4); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
   const o = pridej(g, new THREE.CylinderGeometry(.0815, .0865, .02, 48, 1, true), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: .6 }), [.09, .291, 0]); o.rotation.z = -.44;
+  ocas(g, [[-.13, .085, 0, -.19, .1, 0, .026, .02], [-.19, .1, 0, -.225, .135, 0, .02, .012]], [-.14, .085, 0], [[-.26, .04, -.05], [-.09, .17, .05]], () => '#1d1714', .0055);
   return g;
 }
 const srst0 = b => new THREE.MeshStandardMaterial({ color: b, roughness: .7 });
@@ -93,7 +99,7 @@ export function cerny() {
   const casti = [
     [-.15, .088, 0, -.05, .1, -.03, .084, .092], [-.05, .1, -.03, .08, .104, -.01, .092, .086], [.08, .108, -.01, .135, .125, .04, .084, .072],
     [-.13, .08, .06, -.05, .065, .1, .062, .045], [-.06, .035, .125, .06, .028, .14, .025, .018], [.13, .08, .08, .09, .035, .13, .036, .023], [.09, .03, .13, .02, .026, .155, .021, .018],
-    [.17, .07, .06, .19, .028, .13, .036, .022], [.19, .026, .13, .19, .024, .18, .021, .019], [-.21, .055, .03, -.19, .03, .13, .024, .02], [-.19, .03, .13, -.06, .024, .18, .02, .012],
+    [.17, .07, .06, .19, .028, .13, .036, .022], [.19, .026, .13, .19, .024, .18, .021, .019],
     [.14, .15, .04, .165, .235, .075, .056, .046]
   ];
   const hlava = [[.17, .262, .085, .17, .262, .1, .053, .05, [1.04, .95, 1]], [.17, .25, .12, .17, .236, .19, .034, .0185], [.151, .243, .125, .156, .232, .172, .022, .013], [.189, .243, .125, .184, .232, .172, .022, .013], [.17, .218, .1, .17, .198, .166, .021, .0125]];
@@ -121,5 +127,6 @@ export function cerny() {
   for (const s of [-1, 1]) oko(g, [.17 + s * .024, .268, .1385], .0092, [s * .32, .05, .94]);
   const jazyk = pole([[.17, .211, .13, .17, .211, .178, .011, .0115, [1.1, .36, 1]], [.17, .211, .178, .17, .202, .1905, .0052, .0052, [2, 1, 1]], [.17, .202, .1905, .17, .185, .1935, .0052, .0042, [2, 1, 1]]], .007);
   pridej(g, povrch(jazyk, [.145, .17, .11], [.195, .222, .205], .0024, () => '#ffffff'), jazykM, [0, 0, 0]);
+  ocas(g, [[-.2, .062, .02, -.215, .045, .11, .028, .021], [-.215, .045, .11, -.15, .034, .185, .021, .017], [-.15, .034, .185, -.06, .036, .215, .017, .009]], [-.2, .062, .03], [[-.27, -.005, -.02], [-.03, .11, .25]], (x, y, z) => CE.clone().lerp(SV, mez(-y, -.03, -.018) * mez(z, .12, .16)), .0135);
   return g;
 }
