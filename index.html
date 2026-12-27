@@ -43,9 +43,15 @@ figure{margin:12px 0 0}figcaption{font-size:15px;color:#56626a;margin-top:4px}.c
 #uvod{position:fixed;inset:0;z-index:20;background:#f3cf4d;color:#1b2226;display:flex;flex-direction:column;cursor:pointer;overflow:hidden;transition:opacity .45s,transform .45s cubic-bezier(.5,0,.8,.4)}#uvod.pryc{opacity:0;transform:translateY(-4%);pointer-events:none}
 #vite{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:32px max(24px,7vw) 12px}#vite b{font-size:clamp(20px,2.4vw,30px);line-height:1.2;color:#a5301b}#vite p{margin:.18em 0 0;font-weight:700;font-size:clamp(30px,5.2vw,68px);line-height:1.06;letter-spacing:-.01em;max-width:19em;text-wrap:balance}#vite i{display:block;font-style:normal;font-weight:500;font-size:clamp(19px,2.3vw,30px);line-height:1.25;letter-spacing:0;margin-top:.7em;max-width:30em}
 #psi{align-self:flex-end;margin:0 max(12px,7vw) -9px 0;width:min(460px,84vw,72vh);aspect-ratio:920/476;overflow:hidden;flex:none}#psi img{display:block;height:100%;width:500%;max-width:none;animation:vrti .3s steps(5,jump-none) infinite alternate}@keyframes vrti{to{transform:translateX(-80%)}}
-#trubka{flex:none;height:38px;border:solid #1b2226;border-width:7px 0;background:#c3cacf;position:relative}#tece{position:absolute;inset:0;background:#d42a1c;transform-origin:0 50%;transform:scaleX(0);transition:transform .5s ease-out}
-#cekej{flex:none;margin:0;padding:12px max(24px,7vw) calc(18px + env(safe-area-inset-bottom));font-weight:700;font-size:18px}
-@media(prefers-reduced-motion:reduce){#psi img{animation:none}#uvod,#tece{transition:none}#uvod.pryc{transform:none}}
+#vite span{display:inline-block;animation:slovo .5s cubic-bezier(.2,.8,.2,1) both}@keyframes slovo{from{opacity:0;transform:translateY(.45em) rotate(2deg)}}
+#trubka{--v:max(46px,calc(7vw + 22px));flex:none;height:44px;border:solid #1b2226;border-width:7px 0;background:linear-gradient(#d9dee2,#a9b2b8);position:relative}#zdroj,#tece{position:absolute;top:0;bottom:0;left:0;width:var(--v);background:#d42a1c}#tece{left:var(--v);right:0;width:auto;transform-origin:0 50%;transform:scaleX(0);transition:transform .5s ease-out;overflow:hidden}
+#proud{position:absolute;inset:0 0 0 -120px;background:repeating-linear-gradient(100deg,#ffffff00 0 70px,#ffffff38 78px 96px,#ffffff00 104px 120px);animation:proud 1.1s linear infinite}@keyframes proud{to{transform:translateX(120px)}}
+#ventil{position:absolute;left:var(--v);top:50%;width:46px;height:60px;margin:-30px 0 0 -23px;border-radius:8px;background:#1b2226}#ventil i{position:absolute;left:50%;top:50%;width:92px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;background:#d42a1c;box-shadow:0 0 0 5px #1b2226;transform-origin:11px 50%;transform:rotate(-90deg);transition:transform .7s cubic-bezier(.4,0,.2,1.25)}#ventil i::after{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff}#ventil.jede i{transform:rotate(-18deg)}
+#dole{flex:none;min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px max(24px,7vw) calc(16px + env(safe-area-inset-bottom))}#cekej{margin:0;font-weight:700;font-size:clamp(18px,1.9vw,24px);line-height:1.2}#cekej small{display:block;font-weight:500;font-size:.8em;margin-top:2px}
+.tecky i{font-style:normal;animation:t1 1.6s steps(1) infinite}.tecky i+i{animation-name:t2}.tecky i+i+i{animation-name:t3}@keyframes t1{0%{opacity:0}25%,100%{opacity:1}}@keyframes t2{0%{opacity:0}50%,100%{opacity:1}}@keyframes t3{0%{opacity:0}75%,100%{opacity:1}}
+#dal{flex:none;background:#1b2226;color:#fff;min-height:48px;padding:0 20px;font-size:18px;animation:slovo .4s both}
+@media(max-height:480px){#vite{padding-top:14px;justify-content:flex-start}#vite p{font-size:clamp(24px,4vw,34px)}#vite i{font-size:18px;margin-top:.4em}#psi{width:min(300px,80vh)}#dole{min-height:64px;padding-top:8px;padding-bottom:8px}}
+@media(prefers-reduced-motion:reduce){#psi img,#proud,#vite span,#dal,.tecky i{animation:none}#uvod,#tece,#ventil i{transition:none}#uvod.pryc{transform:none}}
 @media(max-width:1050px){nav{justify-content:flex-start}}
 @media(max-width:700px){header{display:none}nav{gap:6px;padding:8px 10px 12px}nav button{padding:0 12px;font-size:15px}
 #pad{left:auto;right:10px;bottom:74px;grid-template-columns:repeat(3,44px)}#pad button{width:44px;height:44px}#volby{left:auto;right:10px;top:10px;bottom:auto}#volby button{padding:0 11px;font-size:15px}
@@ -54,7 +60,7 @@ figure{margin:12px 0 0}figcaption{font-size:15px;color:#56626a;margin-top:4px}.c
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.min.js"}}</script>
 <link rel="modulepreload" href="lib/three.min.js"><link rel="modulepreload" href="scena.js"><link rel="modulepreload" href="ui.js"><link rel="modulepreload" href="pejsci.js"><link rel="modulepreload" href="pejsci-tvary.js"><link rel="modulepreload" href="lib/OrbitControls.js"><link rel="modulepreload" href="lib/RoomEnvironment.js"></head><body>
-<div id="uvod"><div id="vite"><b>Víte, že…</b><p></p></div><div id="psi" aria-hidden="true"><img src="uvod-psi.webp" alt="" width="4600" height="476"></div><div id="trubka" aria-hidden="true"><div id="tece"></div></div><p id="cekej" role="status">Zatápím…</p></div>
+<div id="uvod"><div id="vite"><b>Víte, že…</b><p></p></div><div id="psi" aria-hidden="true"><img src="uvod-psi.webp" alt="" width="4600" height="476"></div><div id="trubka" aria-hidden="true"><div id="zdroj"></div><div id="tece"><div id="proud"></div></div><div id="ventil"><i></i></div></div><div id="dole"><p id="cekej" role="status">Načítám model<span class="tecky" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span><small>Otevírám ventil</small></p><button id="dal" hidden>Vstoupit</button></div></div>
 <script>
 // Úvodní obrazovka. Každá věta vychází z toho, co řekl děda nebo co je vidět na fotkách.
 { const VITE = [
@@ -63,21 +69,28 @@ figure{margin:12px 0 0}figcaption{font-size:15px;color:#56626a;margin-top:4px}.c
   ['Darling není pes, ale čerpadlo?', 'Tahá vodu ze studny a většinou má volno.'],
   ['při přehřátí tu žádný alarm nehouká?', 'Máme tři přetlakové ventily. A dědu.'],
   ['ventil D7 se nikdy nezavírá úplně?', 'Rád si nechává zadní vrátka.'],
-  ['vytopit 2. NP trvá aspoň 8 hodin?', 'Kdo tam chce mít večer teplo, začíná ráno.'],
+  ['vytopit 2.~NP trvá aspoň 8 hodin?', 'Kdo tam chce mít večer teplo, začíná ráno.'],
   ['Rojek chce před zatopením vyčistit štětkou?', 'Něco jako zuby, jen s větším množstvím sazí.'],
   ['nad kontrolkou F4 stála krabička od jahodové zmrzliny?', 'Na topení neměla žádný vliv.'],
   ['kotelna má 83 očíslovaných dílů?', 'Psi v tom započítaní nejsou.'],
   ['plynový kotel nejdřív ohřeje vodu a teprve potom topí?', 'Sprcha má prostě přednost.'],
   ['voda ze studny není pitná?', 'Zahrada si zatím nestěžovala.'],
   ['téhle kotelně dlouho rozuměl jenom děda?', 'Proto teď má vlastní 3D model.']];
-  const $ = i => document.getElementById(i), od = performance.now(); let n = Math.random() * VITE.length | 0, poprve = true, hotovo = false;
-  try { n = (+(localStorage.vite ?? n) + 1) % VITE.length || 0; localStorage.vite = n; poprve = !sessionStorage.byl; sessionStorage.byl = 1; } catch { }
-  const ukaz = () => { const p = $('vite').querySelector('p'), i = document.createElement('i'); p.textContent = VITE[n][0]; i.textContent = VITE[n][1]; p.append(i); }; ukaz();
-  const dalsi = setInterval(() => { n = (n + 1) % VITE.length; ukaz(); }, 5500);
-  const t = $('tece').style; t.transition = 'transform 5s cubic-bezier(.1,.6,.3,1)'; requestAnimationFrame(() => requestAnimationFrame(() => { if (!t.transform) t.transform = 'scaleX(.36)'; }));
-  const vstup = () => { const u = $('uvod'); if (!hotovo || !u || u.className) return; clearInterval(dalsi); u.className = 'pryc'; setTimeout(() => u.remove(), 500); };
-  // volá ji scena.js a ui.js, podil 0 až 1; při prvním otevření se počká, než se věta dá přečíst
-  window.postup = x => { if (!$('uvod')) return; t.transition = ''; t.transform = `scaleX(${x})`; if (x >= 1) { hotovo = true; $('cekej').textContent = 'Natopeno, pojďte dál.'; setTimeout(vstup, Math.max(350, (poprve ? 3200 : 1200) - (performance.now() - od))); } };
+  const $ = i => document.getElementById(i); let n = Math.random() * VITE.length | 0, hotovo = false, od = 0, cas = 0, dalsi;
+  try { n = (+(localStorage.vite ?? n) + 1) % VITE.length || 0; localStorage.vite = n; } catch { }
+  // slova naskakují postupně; čas na přečtení se řídí délkou věty
+  const ukaz = () => {
+    const p = $('vite').querySelector('p'), i = document.createElement('i'), [a, b] = VITE[n]; let k = 0; const slova = (t, e) => t.split(' ').forEach(s => { const w = document.createElement('span'); w.textContent = s.replace('~', '\u00a0'); w.style.animationDelay = k++ * 60 + 'ms'; e.append(w, ' '); });
+    p.textContent = ''; slova(a, p); k += 5; slova(b, i); p.append(i); od = performance.now(); cas = 3200 + (a.length + b.length) * 45; clearTimeout(dalsi); dalsi = setTimeout(() => { if (!hotovo) { n = (n + 1) % VITE.length; ukaz(); } }, cas + 1500);
+  }; ukaz();
+  const t = $('tece').style; t.transition = 'transform 5s cubic-bezier(.1,.6,.3,1) .4s'; requestAnimationFrame(() => requestAnimationFrame(() => { $('ventil').className = 'jede'; if (!t.transform) t.transform = 'scaleX(.36)'; }));
+  const vstup = () => { const u = $('uvod'); if (!hotovo || !u || u.className) return; u.className = 'pryc'; setTimeout(() => u.remove(), 500); };
+  // volá ji scena.js a ui.js, podil 0 až 1
+  const CO = [[.4, 'Stavím zdi'], [.52, 'Volám pejsky'], [.65, 'Věším bojler a natahuju trubky'], [.7, 'Přikládám do Rojeku'], [.75, 'Zapojuju plynový kotel a Darling'], [.8, 'Rozsvěcím neon'], [.88, 'Leštím páčky']];
+  window.postup = x => {
+    if (!$('uvod')) return; t.transition = ''; t.transform = `scaleX(${x})`; const s = $('cekej').querySelector('small'); if (s) s.textContent = CO.findLast(c => x >= c[0])?.[1] ?? '';
+    if (x >= 1) { hotovo = true; $('cekej').innerHTML = 'Model je připravený<small>V klidu si to dočtěte</small>'; $('dal').hidden = false; setTimeout(vstup, Math.max(900, cas - (performance.now() - od))); }
+  };
   $('uvod').onclick = vstup;
   const chyba = () => { if (!hotovo && $('cekej')) $('cekej').textContent = window.potiz ?? 'Model se nepodařilo načíst. Zkuste stránku obnovit.'; };
   addEventListener('error', chyba, true); addEventListener('unhandledrejection', chyba);
