@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Kotelna ve 3D</title>
+<meta name="claude:search" content="Otáčecí 3D model domácí kotelny. Žlutý bojler, červená tlaková nádoba, kotel Rojek, rozvody s páčkami, plynový kotel za zdí, čerpadlo Darling, dřevěné schody s podestou, dva psi a neonový nápis. Místnost jde otáčet a přibližovat, klepnutím na díl se ukáže jeho skutečná fotka a popis. Dlaždice na stěně spouští postupy krok za krokem, páčky se v nich samy otáčejí.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#2a3136;color:#fff;font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px;cursor:grab}canvas:active{cursor:grabbing}canvas.ruka{cursor:move}
+[hidden]{display:none!important}
+header{position:fixed;left:16px;top:16px;pointer-events:none;max-width:300px;background:#1b2226e0;border-radius:6px;padding:10px 14px 11px}
+h1{font-size:28px;line-height:1.05;margin:0 0 4px}header p{margin:0;color:#dfe5e8;font-size:15px}
+button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#fff;color:#1b2226;font:700 16px Barlow,system-ui,sans-serif;cursor:pointer}
+button.hl{background:#c23b22;color:#fff}button[aria-pressed=true]{background:#f2cf4a;color:#1b2226}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:safe center;padding:14px 12px 16px;overflow-x:auto;scrollbar-width:none;z-index:3}nav button{flex:none}
+#pad{position:fixed;left:16px;bottom:84px;display:grid;grid-template-columns:repeat(3,48px);gap:6px;z-index:2;touch-action:none}
+#pad button{width:48px;height:48px;padding:0;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}#pad svg,.zavri svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#volby{position:fixed;left:16px;bottom:254px;display:flex;gap:6px;z-index:2}
+#stitky{position:fixed;inset:0;pointer-events:none;overflow:hidden}#cary{position:absolute;inset:0;width:100%;height:100%}#cary path{stroke:#fff;stroke-width:1.5;fill:none;opacity:.8}
+#stitky span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:14px;line-height:21px;padding:0 8px;border-radius:11px;background:#fff;color:#1b2226;box-shadow:0 0 0 1px #1b222666}
+#stitky .c{padding:0 6px}#stitky .c.v{background:#f2cf4a;box-shadow:0 0 0 2px #1b2226}#stitky .t,#stitky .s{border-radius:3px;box-shadow:none;color:#fff;font-size:13px}#stitky .t{background:#b0301a}#stitky .s{background:#1f62b5}#stitky .n{background:#1b2226;color:#fff;border-radius:4px;font-size:15px;line-height:27px}
+#panel{position:fixed;right:16px;top:16px;max-height:calc(100% - 100px);width:360px;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#1b2226;border-radius:8px;padding:16px;z-index:4}
+.hlava{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}h2{font-size:23px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}h3{font-size:16px;margin:16px 0 8px}.cislo{display:inline-block;background:#f2cf4a;border-radius:5px;padding:1px 7px;margin-right:8px}
+.zavri{flex:none;width:44px;padding:0;display:grid;place-items:center;background:#e9edef;margin:-4px -4px 0 0}
+.foto{display:block;width:100%;height:auto;padding:0;background:none;cursor:zoom-in}.foto img{display:block;width:100%;height:auto;border-radius:6px}
+dl{margin:12px 0 0}dt{font-weight:700}dd{margin:0 0 10px}.de,.od{border-radius:6px;padding:9px 12px;margin:8px 0}.de{background:#e3f1e4;color:#14502a}.od{background:#fbe7e3;color:#8f2412}.de dd,.od dd{margin:0}
+figure{margin:12px 0 0}figcaption{font-size:15px;color:#56626a;margin-top:4px}.cipy{display:flex;flex-wrap:wrap;gap:6px}.cipy button,.znovu,.zpet{background:#e9edef;font-size:15px}.sloupec{display:grid;grid-template-columns:1fr 1fr}.sloupec button{text-align:left;line-height:1.15;padding:7px 11px}.zpet{margin-bottom:10px}
+.var{background:#fbe7e3;color:#8f2412;border-radius:6px;padding:8px 12px;margin:0 0 12px;font-weight:700;font-size:15px}.postup{display:flex;gap:4px}.postup i{flex:1;height:6px;border-radius:3px;background:#d5dbde}.postup .on{background:#c23b22}.kolik{margin:6px 0 2px;color:#56626a}.krok{font-size:20px;line-height:1.3;font-weight:700;margin:0 0 14px;outline:0}
+.sipky{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.sipky button:not(.hl){background:#e9edef}.znovu{width:100%;margin-bottom:4px}
+.nahledy{display:grid;gap:8px;margin-top:12px}.nahledy button{display:flex;gap:12px;align-items:center;text-align:left;padding:6px;background:#f1f3f4;font-weight:500;line-height:1.2}.nahledy img{width:64px;height:64px;object-fit:cover;border-radius:5px;flex:none}.mimo{color:#56626a;font-size:15px;margin:12px 0 0}
+#velka{position:fixed;inset:0;z-index:9;width:100%;height:100%;border-radius:0;background:#0c0f12ee;display:grid;place-items:center;padding:16px;cursor:zoom-out}#velka img{max-width:100%;max-height:calc(100vh - 32px);border-radius:6px}
+#cteni button{position:absolute;left:-999px;top:16px;z-index:9}#cteni button:focus{left:16px}
+#cekej{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:18px;padding:20px;text-align:center}
+@media(max-width:1050px){nav{justify-content:flex-start}}
+@media(max-width:700px){header{display:none}nav{gap:6px;padding:8px 10px 12px}nav button{padding:0 12px;font-size:15px}
+#pad{left:auto;right:10px;bottom:74px;grid-template-columns:repeat(3,44px)}#pad button{width:44px;height:44px}#volby{left:auto;right:10px;top:10px;bottom:auto}#volby button{padding:0 11px;font-size:15px}
+#panel{left:0;right:0;top:auto;bottom:0;width:auto;height:52vh;max-height:none;border-radius:14px 14px 0 0;padding:14px 16px 20px}.ma-panel #pad,.ma-panel nav{display:none}.foto img{height:34vh;object-fit:cover}h2{font-size:21px}#stitky span{font-size:13px}.krok{font-size:18px;margin-bottom:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<canvas id="c" tabindex="0" aria-label="3D model kotelny. Šipky posouvají, Q a E otáčejí, plus a minus přibližují, Home ukáže celek."></canvas><div id="stitky" aria-hidden="true"></div>
+<header id="hlavicka"><h1>Kotelna ve 3D</h1><p>Klepnutím na číslo uvidíte fotku a popis. Tažením otáčíte, kolečkem jedete tam, kam míří myš. Dvojklik na stěnu vás přenese blíž.</p></header>
+<div id="cteni"></div><div id="volby"><button id="ruka" aria-pressed="false" title="Tažením model posouvat místo otáčení">Posouvat</button><button id="cisla" aria-pressed="true">Čísla</button><button id="noc" aria-pressed="false">Zhasnout</button></div>
+<div id="pad" role="group" aria-label="Pohyb po modelu"><button data-m="tocvlevo" aria-label="Otočit vlevo" title="Otočit vlevo"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg></button><button data-m="nahoru" aria-label="Nahoru" title="Nahoru"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button><button data-m="tocvpravo" aria-label="Otočit vpravo" title="Otočit vpravo"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0-6 6v3"/></svg></button><button data-m="vlevo" aria-label="Doleva" title="Doleva"><svg viewBox="0 0 24 24"><path d="M20 12H5M12 5l-7 7 7 7"/></svg></button><button data-m="domu" aria-label="Zpět na celou kotelnu" title="Zpět na celou kotelnu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button><button data-m="vpravo" aria-label="Doprava" title="Doprava"><svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></button><button data-m="dal" aria-label="Dál" title="Dál"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-m="dolu" aria-label="Dolů" title="Dolů"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button><button data-m="bliz" aria-label="Blíž" title="Blíž"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<nav id="nav" aria-label="Pohledy"></nav>
+<section id="panel" aria-live="polite" hidden></section><button id="velka" aria-label="Zavřít fotku" hidden></button><div id="cekej">Stavím kotelnu…</div>
+<script src="mapa.js"></script><script type="module" src="ui.js"></script>
+</body></html>
