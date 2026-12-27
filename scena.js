@@ -49,7 +49,9 @@ const M = {
 // ---------- stavební díly ----------
 const klik = [], PAKY = {};
 let cil = scene;                       // kam se právě přidává
-const dej = (geo, m, p, r) => { const o = new THREE.Mesh(geo, m); if (p) o.position.copy(p); if (r) o.rotation.set(...r); o.castShadow = o.receiveShadow = true; cil.add(o); return o; };
+// Ke kterému okruhu trubka patří: t = topení, b = topná voda k bojleru, k = z Rojeku do obou, s = studená, h = teplá z bojleru, n = nevíme. Otazník = odhad.
+let druh = null; const RURY = [], okr = (d, f) => { const z = druh; druh = d; const o = f(); druh = z; return o; };
+const dej = (geo, m, p, r) => { const o = new THREE.Mesh(geo, m); if (druh) RURY.push({ o, m, d: druh }); if (p) o.position.copy(p); if (r) o.rotation.set(...r); o.castShadow = o.receiveShadow = true; cil.add(o); return o; };
 const kvadr = (w, h, d, m, p, r) => dej(new THREE.BoxGeometry(w, h, d), m, p, r);
 const valec = (r1, r2, h, m, p, r, s = 28) => dej(new THREE.CylinderGeometry(r1, r2, h, s), m, p, r);
 const skupina = (f, kam = cil) => { const g = new THREE.Group(), z = cil; kam.add(g); cil = g; f(g); cil = z; return g; };
@@ -182,7 +184,7 @@ dil('B6', () => { kvadr(.008, .03, .062, M.bila, V(BX + BS + .003, BY + .05, BZ)
 // vývody pod bojlerem: červený s motýlkem, dva modré
 const DNO = BY - .465, limec = (x, z, m) => valec(.022, .022, .014, m, V(x, DNO + .005, z));
 limec(.25, .43, M.cervena); limec(.34, .37, M.modra); limec(.42, .33, M.modra);
-plast(V(.25, DNO - .09, .43), V(.25, 1.6, .43), V(.07, 1.6, .3), V(.07, 1.6, .06)); plast(V(.34, DNO - .07, .37), V(.34, 1.68, .37), V(.09, 1.68, .22), V(.09, 1.68, .05));
+okr('h?', () => plast(V(.25, DNO - .09, .43), V(.25, 1.6, .43), V(.07, 1.6, .3), V(.07, 1.6, .06))); okr('s?', () => plast(V(.34, DNO - .07, .37), V(.34, 1.68, .37), V(.09, 1.68, .22), V(.09, 1.68, .05)));
 const motylek = (p, r = [0, 0, 0]) => { const g = skupina(() => { kvadr(.009, .042, .004, M.paka); valec(.007, .007, .008, M.paka, V(0, 0, 0), [Math.PI / 2, 0, 0], 12); }); g.position.copy(p); g.rotation.set(...r); };
 dil('B2', () => { valec(.014, .014, .095, M.mosaz, V(.25, DNO - .045, .43), undefined, 8); motylek(V(.25, DNO - .045, .452)); });
 dil('B3', () => { valec(.013, .013, .08, M.ocel, V(.34, DNO - .035, .37), undefined, 8); valec(.008, .008, .035, M.ocel, V(.362, DNO - .03, .37), [0, 0, Math.PI / 2], 8); });
@@ -194,33 +196,33 @@ dil('D10', g => {
   const e = dej(new THREE.SphereGeometry(.24, 48, 32), M.cervena); e.scale.z = .72; valec(.24, .236, .13, M.cervena, V(0, 0, -.065), [Math.PI / 2, 0, 0], 48); valec(.2435, .2435, .012, M.ocel, V(0, 0, -.13), [Math.PI / 2, 0, 0], 48); valec(.042, .042, .005, M.bila, V(0, 0, .172), [Math.PI / 2, 0, 0]);
 });
 kvadr(.06, .3, .1, M.sedy, W(767, 335, .05));
-med(W(762, 440, .2), W(762, 492, .16), W(603, 492, .14), W(603, 780, .09));
+okr('t', () => med(W(762, 440, .2), W(762, 492, .16), W(603, 492, .14), W(603, 780, .09)));
 
 // ---------- trubky na stěně ----------
-cerna(V(.04, 3.14, HLOUBKA - .05), V(.04, 3.14, .06), W(607, -50, .06), W(607, 428, .09), W(630, 450, .13), W(630, 868, .13), W(662, 885, .08));
-cerna(V(.04, 3.21, HLOUBKA - .05), V(.04, 3.21, .06), W(645, -92, .06), W(652, 470, .09), W(690, 505, .09), W(985, 498, .08), W(988, 665, .08));
+okr('n', () => cerna(V(.04, 3.14, HLOUBKA - .05), V(.04, 3.14, .06), W(607, -50, .06), W(607, 428, .09), W(630, 450, .13), W(630, 868, .13), W(662, 885, .08)));
+okr('n', () => cerna(V(.04, 3.21, HLOUBKA - .05), V(.04, 3.21, .06), W(645, -92, .06), W(652, 470, .09), W(690, 505, .09), W(985, 498, .08), W(988, 665, .08)));
 seda(V(.035, 3.275, HLOUBKA - .05), V(.035, 3.275, .05), V(.035, 2.35, .05)); seda(V(.035, 3.335, HLOUBKA - .05), V(.035, 3.335, .1), V(.035, 2.35, .1));
 for (const [x, y, os] of [[607, 300, 'y'], [607, 428, 'y'], [645, 150, 'y'], [800, 502, 'x'], [930, 499, 'x'], [987, 580, 'y'], [630, 620, 'y']]) spona(W(x, y, os === 'x' ? .085 : x === 630 ? .13 : .075), os, R.ce + .003);
-seda(W(470, 535, .06), W(875, 535), W(877, 625), W(877, 640, -.02));
-seda(W(470, 592, .06), W(816, 592), W(816, 708, .07));
-seda(W(560, 575, .045), W(965, 575, .045), W(965, 700, .05));
-seda(W(565, 560, .04), W(570, 850, .04)); seda(W(405, 420, .1), W(408, 850, .1)); seda(W(455, 420, .1), W(455, 905, .1)); med(W(455, 900, .1), W(455, 1010, .1));
-seda(W(455, 778), W(850, 772)); seda(W(455, 838), W(780, 838)); seda(W(570, 806, .045), W(735, 806, .045), W(735, 838, .05)); seda(W(650, 872), W(780, 872)); seda(W(640, 872, .045), W(640, 940, .045));
-seda(W(908, 600, -.02), W(908, 618), W(912, 775)); seda(W(912, 709), W(1125, 709)); seda(W(1000, 685, .08), W(1125, 685, .08), W(1127, 780, .07), W(1116, 900, .07), W(1125, 1012, .07));
-seda(W(1035, 709), W(1035, 900), W(1050, 1012)); seda(W(1080, 709), W(1080, 1012));
-med(W(781, 610, -.02), W(781, 625, .08), W(781, 660, .08)); seda(W(781, 770, .08), W(781, 905, .08), W(805, 920, .08), W(1028, 920, .08), W(1028, 1012, .08));
+okr('n', () => seda(W(470, 535, .06), W(875, 535), W(877, 625), W(877, 640, -.02)));
+okr('n', () => seda(W(470, 592, .06), W(816, 592), W(816, 708, .07)));
+okr('t?', () => seda(W(560, 575, .045), W(965, 575, .045), W(965, 700, .05)));
+okr('t?', () => seda(W(565, 560, .04), W(570, 850, .04))); okr('b', () => seda(W(405, 420, .1), W(407, 734, .1))); okr('k', () => seda(W(407, 734, .1), W(408, 850, .1))); okr('b', () => seda(W(455, 420, .1), W(455, 734, .1))); okr('k?', () => seda(W(455, 734, .1), W(455, 905, .1))); okr('k?', () => med(W(455, 900, .1), W(455, 1010, .1)));
+okr('t', () => seda(W(455, 778), W(850, 772))); okr('t', () => seda(W(455, 838), W(780, 838))); okr('t?', () => seda(W(570, 806, .045), W(735, 806, .045), W(735, 838, .05))); okr('n', () => seda(W(650, 872), W(780, 872))); okr('n', () => seda(W(640, 872, .045), W(640, 940, .045)));
+okr('t', () => seda(W(908, 600, -.02), W(908, 618), W(912, 775))); okr('t', () => seda(W(912, 709), W(1125, 709))); okr('t', () => seda(W(1000, 685, .08), W(1125, 685, .08), W(1127, 780, .07), W(1116, 900, .07), W(1125, 1012, .07)));
+okr('t', () => seda(W(1035, 709), W(1035, 900), W(1050, 1012))); okr('t', () => seda(W(1080, 709), W(1080, 1012)));
+okr('n', () => med(W(781, 610, -.02), W(781, 625, .08), W(781, 660, .08))); okr('t?', () => seda(W(781, 770, .08), W(781, 905, .08), W(805, 920, .08), W(1028, 920, .08), W(1028, 1012, .08)));
 for (const [x, y] of [[510, 777], [510, 838], [735, 777], [840, 535], [990, 709], [900, 920], [1000, 920]]) spona(W(x, y));
-seda(V(.36, 1.1 + 40 / 520, .1), V(.3, 1.02, .12), V(.27, .8, .12), V(.27, .32, .17), V(.29, .19, .24));
+okr('k?', () => seda(V(.36, 1.1 + 40 / 520, .1), V(.3, 1.02, .12), V(.27, .8, .12), V(.27, .32, .17), V(.29, .19, .24)));
 // výstup z kotle nahoře, H2, H3, C5
-seda(V(.74, 1.12, .5), V(.74, 1.215, .5), V(.74, 1.215, .33), W(500, 972, .2), W(420, 950, .12), W(405, 890, .1), W(406, 840, .1));
+okr('k', () => seda(V(.74, 1.12, .5), V(.74, 1.215, .5), V(.74, 1.215, .33), W(500, 972, .2), W(420, 950, .12), W(405, 890, .1), W(406, 840, .1)));
 // plastové trubky S, O, T, Ts v rohu a po soklu
-plast(V(.02, 1.76, .3), V(.03, 1.74, .16), W(338, 700, .13), W(338, 1002, .13), W(560, 1002, .11));
-plast(V(.03, 1.62, .3), V(.03, 1.62, .1), W(354, 730, .1), W(354, 980, .1), W(1000, 980, .11), W(1000, 1012, .11)); plast(W(371, 650, .07), W(371, 958, .08), W(960, 958, .09), W(960, 1012, .09)); plast(W(388, 650, .05), W(388, 936, .06), W(980, 936, .07), W(980, 1012, .07));
-plast(V(.1, 1.62, .05), W(371, 740, .07));
+okr('s', () => plast(V(.02, 1.76, .3), V(.03, 1.74, .16), W(338, 700, .13), W(338, 1002, .13), W(560, 1002, .11)));
+okr('s', () => plast(V(.03, 1.62, .3), V(.03, 1.62, .1), W(354, 730, .1), W(354, 980, .1), W(1000, 980, .11), W(1000, 1012, .11))); okr('h', () => plast(W(371, 650, .07), W(371, 958, .08), W(960, 958, .09), W(960, 1012, .09))); okr('h', () => plast(W(388, 650, .05), W(388, 936, .06), W(980, 936, .07), W(980, 1012, .07)));
+okr('h?', () => plast(V(.1, 1.62, .05), W(371, 740, .07)));
 // pravý roh: voda do prádelny (G1, odbočka G2), studená a teplá do kuchyně, G3 do stropu
-plast(W(1132, 1012, .08), W(1132, 916, .08), W(1352, 916, .07), W(1352, 700, .06), W(1342, 420, .05), V(2.05, 2.25, .05)); plast(W(1248, 916, .08), W(1248, 855, .07), W(1352, 855, .06));
-dil('G5', () => plast(W(1150, 1012, .115), W(1150, 934, .115), V(2.05, 1.246, .115), V(2.05, 1.5, .115))); dil('G4', () => plast(W(1168, 1012, .155), W(1168, 952, .155), V(2.05, 1.21, .16), V(2.05, 1.5, .16)));
-dil('G3', () => { plast(V(2.05, 1.5, .115), V(2.05, STROP, .115)); plast(V(2.05, 1.5, .16), V(2.05, STROP, .16)); });
+okr('s', () => plast(W(1132, 1012, .08), W(1132, 916, .08), W(1352, 916, .07), W(1352, 700, .06), W(1342, 420, .05), V(2.05, 2.25, .05))); okr('s', () => plast(W(1248, 916, .08), W(1248, 855, .07), W(1352, 855, .06)));
+dil('G5', () => okr('s', () => plast(W(1150, 1012, .115), W(1150, 934, .115), V(2.05, 1.246, .115), V(2.05, 1.5, .115)))); dil('G4', () => okr('h', () => plast(W(1168, 1012, .155), W(1168, 952, .155), V(2.05, 1.21, .16), V(2.05, 1.5, .16))));
+dil('G3', () => { okr('s', () => plast(V(2.05, 1.5, .115), V(2.05, STROP, .115))); okr('h', () => plast(V(2.05, 1.5, .16), V(2.05, STROP, .16))); });
 for (const y of [2.62, 2.12]) kvadr(.03, .016, .16, M.litina, V(2.075, y, .12));
 // na soklu vodorovné trubky dole
 for (const [y, z] of [[.98, .425], [.93, .43]]) trubka(M.izolace, .0135, [V(1.4, y, z), V(2.1, y, z)]);
@@ -243,7 +245,7 @@ dil('C5', () => budik(.048, cifernik('kPa', 160, 325), W(402, 833, .17)));
 dil('C6', () => { const q = W(413, 985, .15); valec(.011, .011, .05, M.mosaz, q, undefined, 8); valec(.014, .017, .032, M.oranz, q.clone().add(V(0, -.034, 0)), undefined, 12); kvadr(.04, .009, .012, M.paka, q.clone().add(V(-.008, .012, .016))); });
 dil('C7', () => { valec(.0155, .0155, .06, M.mosaz, W(455, 918, .1), undefined, 8); motylek(W(455, 916, .124)); });
 dil('C8', () => { valec(.0165, .0165, .06, M.mosaz, W(455, 955, .1), undefined, 8); valec(.013, .013, .045, M.mosaz, W(446, 954, .118), [.75, 0, .35], 8); valec(.0165, .0165, .012, M.mosaz, W(441, 962, .137), [.75, 0, .35], 6); valec(.021, .021, .03, M.litina, W(455, 984, .1), undefined, 6); trubka(M.bila, .003, [W(455, 984, .12), W(500, 940, .14), W(530, 925, .2), V(.45, 1.2, .3)]); });
-dil('H6', () => { seda(V(.27, .8, .12), V(.27, .32, .17), V(.29, .19, .24)); med(V(.29, .19, .24), V(.31, .13, .33), V(.4, .12, .52), V(KX, .12, .56)); valec(.028, .028, .05, M.litina, V(KX - .02, .12, .56), [0, 0, Math.PI / 2], 10); });
+dil('H6', () => { okr('k?', () => seda(V(.27, .8, .12), V(.27, .32, .17), V(.29, .19, .24))); okr('k?', () => med(V(.29, .19, .24), V(.31, .13, .33), V(.4, .12, .52), V(KX, .12, .56))); valec(.028, .028, .05, M.litina, V(KX - .02, .12, .56), [0, 0, Math.PI / 2], 10); });
 dil('H2', () => { kvadr(.075, .055, .075, M.oranz, V(.52, 1.19, .275)); valec(.02, .02, .035, M.cerna, V(.468, 1.185, .275), [0, 0, Math.PI / 2]); });
 dil('H3', () => budik(.041, cifernik('°C', 120, 150, '#f3dfae'), V(.74, 1.22, .54)));
 dil('H4', () => { valec(.036, .036, .05, M.cervena, W(562, 936, .1), [Math.PI / 2, 0, 0]); valec(.037, .037, .035, M.cerna, W(562, 936, .142), [Math.PI / 2, 0, 0]); });
@@ -264,7 +266,7 @@ trubka(M.cerna, .006, [W(1010, 640, .05), W(1020, 570, .03), W(1040, 560, .03)])
 
 // ---------- levá stěna: filtr ----------
 dil('A4', () => { for (const [y, z] of [[2.25, 1.17], [2.195, 1.22]]) { seda(V(.04, y + .05, z + .03), V(.04, y, z - .02), V(.04, y + .03, y > 2.2 ? .035 : .09), V(.04, 1.95, y > 2.2 ? .035 : .09)); valec(.013, .013, .03, M.mosaz, V(.04, y + .075, z + .042), [.45, 0, 0], 8); } });
-plast(V(.03, 2.36, .84), V(.05, 2.34, .84), V(.05, 1.72, .84), V(.07, 1.72, .3), V(.05, 1.72, .2));
+okr('s', () => plast(V(.03, 2.36, .84), V(.05, 2.34, .84), V(.05, 1.72, .84), V(.07, 1.72, .3), V(.05, 1.72, .2)));
 ventil('A1', V(.055, 1.72, .68), 'x', 270, .095, M.paka, 'x', .52);
 dil('A2', () => { valec(.062, .055, .07, M.oranz, V(.13, 1.72, .5), undefined, 24); valec(.066, .066, .02, M.oranz, V(.13, 1.685, .5), undefined, 12); valec(.052, .042, .28, M.zelenaF, V(.13, 1.54, .5)); }, .83, V(.08, 1.72, .5));
 dil('A3', () => { valec(.075, .075, .05, M.med, V(.07, 1.7, .22), [0, 0, Math.PI / 2], 40); valec(.035, .035, .054, M.ocel, V(.07, 1.7, .22), [0, 0, Math.PI / 2], 9); }, .85, V(.05, 1.72, .22));
@@ -372,7 +374,7 @@ const plyn = skupina(g => {
     cedule(.07, .014, 280, (q, w, h) => { q.fillStyle = '#e4dfd2'; q.fillRect(0, 0, w, h); q.fillStyle = '#b3121d'; q.font = '800 40px sans-serif'; q.textAlign = 'center'; q.fillText('IMMERGAS', w / 2, 42); }, V(0, B + .1325, .3305)); });
   dil('I3', () => budik(.02, cifernik('bar', 6, 175), V(.155, B + .19, .312), M.litina));
   for (const [id, x, z] of [['I4', .035, -1], ['I5', .09, 1]]) dil(id, () => { kvadr(.026, .018, .006, M.cerna, V(x, B + .07, .323)); KOLEBKY[id] = kvadr(.018, .012, .006, M.litina, V(x, B + .07, .327), [0, .22 * z, 0]); cedule(.013, .017, 100, (q, w, h) => { q.fillStyle = '#f4f2ec'; q.fillRect(0, 0, w, h); q.strokeStyle = '#1b1414'; q.lineWidth = 17; q.lineCap = q.lineJoin = 'round'; q.beginPath(); q.moveTo(20, 24); q.lineTo(78, 20); q.lineTo(24, 106); q.lineTo(82, 104); q.stroke(); }, V(x + z * .021, B + .07, .3212)); cedule(.026, .008, 90, (q, w, h) => { q.fillStyle = '#f4f2ec'; q.fillRect(0, 0, w, h); q.fillStyle = '#333'; q.font = '700 26px sans-serif'; q.fillText('0', 4, 24); q.fillText('1', w - 18, 24); }, V(x, B + .086, .3212)); });
-  [-.11, -.05, .035, .09].forEach((x, i) => dil('I6', () => { trubka(M.med, .0095, [V(x, B + .05, .2), V(x, B - .03, .2), V(x + (i === 1 ? .025 : 0), B - .07, .1), V(x + (i === 1 ? .025 : 0), B - .42, .1), V(x + (i === 1 ? .025 : 0), B - .45, -.02)]); valec(.013, .013, .02, M.med, V(x + (i === 1 ? .025 : 0), B - .1, .1)); valec(.013, .013, .02, M.med, V(x + (i === 1 ? .025 : 0), B - .37, .1)); }));
+  [-.11, -.05, .035, .09].forEach((x, i) => okr(i < 2 ? 't' : 'b', () => dil('I6', () => { trubka(M.med, .0095, [V(x, B + .05, .2), V(x, B - .03, .2), V(x + (i === 1 ? .025 : 0), B - .07, .1), V(x + (i === 1 ? .025 : 0), B - .42, .1), V(x + (i === 1 ? .025 : 0), B - .45, -.02)]); valec(.013, .013, .02, M.med, V(x + (i === 1 ? .025 : 0), B - .1, .1)); valec(.013, .013, .02, M.med, V(x + (i === 1 ? .025 : 0), B - .37, .1)); })));
   plast(V(-.33, 2.6, .12), V(-.33, 1.2, .12), V(-.33, 1.18, -.02)); ventil('I1', V(-.33, B + .1, .12), 'y', 90, .06, mat('#e9c51f', .4), 'z', .56);
   dil('I9', () => vlnovec(M.sedy, .015, [V(-.08, B + .05, .24), V(-.1, B - .06, .24), V(-.2, B - .16, .16), V(-.28, B - .17, .1), V(-.33, B - .12, -.01)]));
   dil('I10', () => { for (const [d, m] of [[0, M.bila], [.01, M.cerna], [.019, M.bila], [.028, M.sedy]]) trubka(m, .0045, [V(.15 + d, B + .05, .22), V(.16 + d, B - .1, .14), V(.15 + d, B - .3, .1), V(.12 + d, B - .45, .04)]); kvadr(.045, .05, .03, M.cerna, V(.18, B - .13, .135)); kvadr(.024, .03, .003, M.bila, V(.18, B - .125, .152)); });
@@ -381,7 +383,7 @@ const plyn = skupina(g => {
   dil('I8', () => { zaobleny(.075, .11, .03, .012, M.bila, V(.33, B - .01, .4)); for (let i = 0; i < 4; i++) kvadr(.04, .003, .002, M.sedy, V(.33, B + .015 + i * .008, .416)); valec(.005, .005, .003, M.paka, V(.33, B - .025, .416), [Math.PI / 2, 0, 0], 12); });
 }, scene);
 // trubky od kotle za zdí k prostupům do kotelny
-const zaZdi = skupina(() => { [[908, 604], [877, 640], [816, 700], [781, 612]].forEach(([x, y], i) => { const k = W(x, y, 0), z = -.17 - i * .035, X = PLX - .11 + [0, .085, .145, .2][i], Y = PLY - .45; med(V(X, Y, -.02), V(X, Y, z), V(X, k.y - i * .05 + .06, z), V(k.x, k.y - i * .05 + .06, z), V(k.x, k.y, z), V(k.x, k.y, -.02)); }); }, scene);
+const zaZdi = skupina(() => { [[908, 604], [877, 640], [816, 700], [781, 612]].forEach(([x, y], i) => { const k = W(x, y, 0), z = -.17 - i * .035, X = PLX - .11 + [0, .085, .145, .2][i], Y = PLY - .45; okr(i ? 'n' : 't', () => med(V(X, Y, -.02), V(X, Y, z), V(X, k.y - i * .05 + .06, z), V(k.x, k.y - i * .05 + .06, z), V(k.x, k.y, z), V(k.x, k.y, -.02))); }); }, scene);
 
 // ---------- Darling, samostatná místnost ----------
 // Přesná poloha místnosti vůči kotelně není známá, v modelu stojí vlevo od schodů.
@@ -450,4 +452,4 @@ const zadni = new THREE.DirectionalLight('#dfe9ff', 1.5); zadni.position.set(.4,
 const bocni = new THREE.DirectionalLight('#ffe9d2', .8); bocni.position.set(-3, 3, 2.5); scene.add(bocni);
 
 
-export { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, HLOUBKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, dej, mat, SCENKY, REZIMY, rezim, zastrcka, PSI, dech };
+export { THREE, OrbitControls, renderer, scene, canvas, V, W, $, klik, PAKY, KNOFLIKY, KOLEBKY, DLAZDICE, SIRKA, HLOUBKA, zdi, prava, plyn, zaZdi, darling, levaPlus, neon, neonSvit, lampa, obloha, zadni, bocni, svitidlo, displej, dej, mat, SCENKY, REZIMY, rezim, zastrcka, PSI, dech, RURY };
